@@ -1,6 +1,6 @@
-// The chop, made from real photographs on one 2D canvas. Everything is a pure
+// The chop, made from generated cut-outs on one 2D canvas. Everything is a pure
 // function of scroll progress, so it runs backwards as well as forwards.
-import { clamp01, ingredientTime, INGREDIENTS, OUTRO_AT, ramp, smooth, TIMING } from "./timing";
+import { ingredientTime, OUTRO_AT, ramp, smooth, TIMING } from "./timing";
 
 type Sprite = ImageBitmap;
 /** x, y, turn, size. "out" is in units of the ingredient's size, "bowl" in bowl widths from the middle of the rim. */
@@ -13,11 +13,11 @@ interface Piece {
   /** Where it settles. Pieces without one fly off the screen. */
   bowl?: Pose;
 }
-interface Ingredient { photo: string; size: number; turn: number; pieces: Piece[] }
+interface Ingredient { photo: string; size: number; turn: number; juice: string; pieces: Piece[] }
 
 const CHOP: Ingredient[] = [
   {
-    photo: "banana", size: 1.12, turn: -0.12,
+    photo: "banana", size: 1, turn: -0.12, juice: "#fff0b8",
     pieces: [
       { photo: "round-0", out: [-0.27, 0.07, -0.5, 0.2], bowl: [-0.2, -0.02, 0.2, 0.22] },
       { photo: "round-1", out: [-0.06, -0.02, 0.3, 0.2], bowl: [0.1, -0.05, -0.3, 0.22] },
@@ -30,7 +30,7 @@ const CHOP: Ingredient[] = [
     ],
   },
   {
-    photo: "beet", size: 1.02, turn: 0.05,
+    photo: "beet", size: 1.02, turn: 0.05, juice: "#d3206c",
     pieces: [
       { photo: "beet", slice: [0.3, 1], out: [0.13, -0.1, 0.2, 1] },
       { photo: "beet", slice: [0, 0.3], out: [-0.12, 0.05, -0.18, 1], bowl: [0.05, 0.02, -0.5, 0.75] },
@@ -40,7 +40,7 @@ const CHOP: Ingredient[] = [
     ],
   },
   {
-    photo: "peanut", size: 0.92, turn: -0.1,
+    photo: "peanut", size: 0.92, turn: -0.1, juice: "#ecd0a0",
     pieces: [
       { photo: "peanut", slice: [0, 0.48], out: [-0.33, -0.12, -0.6, 0.8], bowl: [-0.23, -0.07, 0.5, 0.36] },
       { photo: "peanut", slice: [0.48, 1], out: [0.33, -0.12, 0.6, 0.8], bowl: [0.22, -0.07, -0.4, 0.36] },
@@ -52,7 +52,7 @@ const CHOP: Ingredient[] = [
     ],
   },
   {
-    photo: "spinach", size: 0.96, turn: 0.08,
+    photo: "spinach", size: 0.96, turn: 0.08, juice: "#3f8f35",
     pieces: [
       { photo: "spinach", slice: [0.58, 1], out: [0.17, 0.02, 0.22, 1] },
       { photo: "leaves", out: [0.05, 0.02, 0.3, 0.42], bowl: [-0.17, -0.07, 0.2, 0.36] },
@@ -62,7 +62,7 @@ const CHOP: Ingredient[] = [
     ],
   },
   {
-    photo: "guava", size: 0.62, turn: 0,
+    photo: "guava", size: 0.62, turn: 0, juice: "#ff8f8f",
     pieces: [
       { photo: "guava", slice: [0, 0.5], out: [-0.62, -0.05, -0.3, 0.95], bowl: [-0.28, -0.06, -1, 0.32] },
       { photo: "guava-half", out: [-0.22, 0.04, -0.2, 0.92], bowl: [-0.13, -0.09, -0.3, 0.27] },
@@ -72,10 +72,10 @@ const CHOP: Ingredient[] = [
   },
 ];
 
-/** Where the whole ingredients wait around the headline: fractions of the screen, turn, width in S. */
-const WAITING = {
-  wide: [[0.13, 0.32, -0.5, 0.52], [0.89, 0.34, 0.25, 0.6], [0.12, 0.8, 0.4, 0.36], [0.76, 0.86, -0.15, 0.46], [0.27, 0.93, 0.2, 0.3]],
-  tall: [[0.14, 0.15, -0.6, 0.72], [0.9, 0.2, 0.3, 0.74], [0.08, 0.68, 0.5, 0.5], [0.96, 0.66, -0.4, 0.62], [0.12, 0.88, 0.2, 0.42]],
+/** Where each ingredient of CHOP hangs before the cut, as fractions of the screen. */
+const PLACES = {
+  wide: [[0.13, 0.41], [0.31, 0.32], [0.88, 0.43], [0.7, 0.33], [0.5, 0.28]],
+  tall: [[0.29, 0.335], [0.75, 0.325], [0.24, 0.52], [0.78, 0.54], [0.49, 0.455]],
 } as const;
 
 /** The TBC bowl, as fractions of its width: height, middle of the rim, and how far poses reach front to back. */
@@ -83,13 +83,13 @@ const BOWL = { ratio: 676 / 1370, rim: 0.162, depth: 0.74 };
 
 function load(name: string) {
   const img = new Image();
-  img.src = `/img/real/${name}.webp`;
+  img.src = name === "pack" ? "/img/pack.webp" : `/img/${name.startsWith("tbc-") ? "real" : "fruit"}/${name}.webp`;
   // Bitmaps stay decoded, so the first chop does not stutter
   return img.decode().then(() => createImageBitmap(img)).then((bitmap) => [name, bitmap] as const);
 }
 
 /** A slanted knife cut through a photo, kept at the photo's full size so slices line up again. */
-function cutSlice(img: ImageBitmap, [a, b]: readonly [number, number]) {
+function cutSlice(img: ImageBitmap, [a, b]: readonly [number, number], flesh: string) {
   const c = document.createElement("canvas");
   c.width = img.width;
   c.height = img.height;
@@ -103,6 +103,17 @@ function cutSlice(img: ImageBitmap, [a, b]: readonly [number, number]) {
   g.lineTo(from - lean, h);
   g.clip();
   g.drawImage(img, 0, 0);
+  // A thin edge of flesh where the knife went through
+  g.globalCompositeOperation = "source-atop";
+  g.strokeStyle = flesh;
+  g.lineWidth = w * 0.022;
+  for (const [x, inner] of [[from, a !== 0], [to, b !== 1]] as const) {
+    if (!inner) continue;
+    g.beginPath();
+    g.moveTo(x + lean, 0);
+    g.lineTo(x - lean, h);
+    g.stroke();
+  }
   return createImageBitmap(c);
 }
 
@@ -111,13 +122,13 @@ const pivot = (p: Piece) => (p.slice ? (p.slice[0] + p.slice[1]) / 2 - 0.5 : 0);
 
 export async function createPhotoScene(canvas: HTMLCanvasElement, onProgress: (p: number) => void) {
   const g = canvas.getContext("2d")!;
-  const names = [...new Set(CHOP.flatMap((i) => [i.photo, ...i.pieces.map((p) => p.photo)])), "tbc-bowl", "tbc-bowl-front"];
+  const names = [...new Set(CHOP.flatMap((i) => [i.photo, ...i.pieces.map((p) => p.photo)])), "tbc-bowl", "tbc-bowl-front", "pack"];
   let done = 0;
   const photos = Object.fromEntries(
     await Promise.all(names.map((n) => load(n).then((r) => { onProgress(++done / names.length); return r; }))),
   ) as Record<string, ImageBitmap>;
   const sprites = new Map<Piece, Sprite>();
-  for (const i of CHOP) for (const p of i.pieces) sprites.set(p, p.slice ? await cutSlice(photos[p.photo], p.slice) : photos[p.photo]);
+  for (const i of CHOP) for (const p of i.pieces) sprites.set(p, p.slice ? await cutSlice(photos[p.photo], p.slice, i.juice) : photos[p.photo]);
 
   const contact = document.createElement("canvas");
   contact.width = contact.height = 64;
@@ -128,27 +139,39 @@ export async function createPhotoScene(canvas: HTMLCanvasElement, onProgress: (p
   c.fillStyle = dark;
   c.fillRect(0, 0, 64, 64);
 
-  let W = 1, H = 1, S = 1, bowlW = 1, bowlTop = 0, rimY = 0, stageY = 0, tall = false;
+  let W = 1, H = 1, S = 1, bowlW = 1, bowlTop = 0, floor = 0, packBase = 0, packW = 1, tall = false;
+  /** Where the pack and the bowl end up: middle of each, and how much the bowl shrinks. */
+  let packX = 0, bowlX = 0, bowlScale = 1;
 
-  /** x and y are where the pivot lands. */
-  function stamp(img: Sprite, x: number, y: number, turn: number, width: number, px = 0) {
+  /** x and y are where the pivot lands. `squash` below 1 flattens, above 1 stretches. */
+  function stamp(img: Sprite, x: number, y: number, turn: number, width: number, px = 0, squash = 1) {
     const { width: w, height: h } = img;
     g.save();
     g.translate(x, y);
+    if (squash !== 1) g.scale(2 - squash, squash);
     g.rotate(turn);
     g.drawImage(img, (-0.5 - px) * width, (-0.5 * width * h) / w, width, (width * h) / w);
     g.restore();
   }
 
-  function render(p: number, time: number, pointer: { x: number; y: number }) {
+  function render(p: number, time: number) {
     g.clearRect(0, 0, W, H);
-    const leave = Math.pow(ramp(p, 0, TIMING.intro * 0.62), 1.6);
+
+    // Finale: the pack leaps out of the bowl, the bowl moves aside, and the pack lands in front of it
+    const end = ramp(p, OUTRO_AT, OUTRO_AT + 0.72), leap = ramp(end, 0, 0.5), drop = ramp(end, 0.5, 0.93), aside = smooth(ramp(end, 0.15, 0.85));
+    const midX = W / 2 + (bowlX - W / 2) * aside, scale = 1 + (bowlScale - 1) * aside;
+    const packRatio = photos.pack.height / photos.pack.width, leapW = Math.min(packW, bowlW * 0.78);
+    const apex = bowlTop + (BOWL.rim - 0.32) * bowlW;
+    g.save();
+    g.translate(midX, floor);
+    g.scale(scale, scale);
+    g.translate(-W / 2, -floor);
 
     // Each landing nudges the bowl
     let nudge = 0;
     CHOP.forEach((_, k) => {
       const f = ingredientTime(p, k).fall;
-      if (f > 0.5 && f < 1) nudge += Math.sin((f - 0.5) * 40) * (1 - f) * H * 0.012;
+      if (f > 0.5 && f < 1) nudge += Math.sin((f - 0.5) * 40) * (1 - f) * H * 0.006;
     });
     const bx = W / 2, by = bowlTop + nudge + (1 - smooth(ramp(p, 0.1, TIMING.intro))) * H * 0.62;
 
@@ -163,84 +186,116 @@ export async function createPhotoScene(canvas: HTMLCanvasElement, onProgress: (p
     g.restore();
     g.drawImage(photos["tbc-bowl"], bx - bowlW / 2, by, bowlW, bowlW * BOWL.ratio);
 
-    const flying: (() => void)[] = [];
+    // On its way up the pack is over the bowl's back wall, under the food and the front rim
+    if (leap > 0 && drop === 0) {
+      const w = leapW / scale, h = w * packRatio, up = 1 - (1 - leap) * (1 - leap);
+      g.save();
+      g.beginPath();
+      g.rect(-W, -H * 2, W * 3, H * 2 + packBase);
+      g.clip();
+      stamp(photos.pack, bx, packBase + h * 1.05 + (apex - packBase - h * 1.05) * up - h / 2, 0.1 - 0.2 * up, w);
+      g.restore();
+    }
+
+    // Juice and crumbs fly out from behind the pieces
     CHOP.forEach((item, k) => {
-      const t = ingredientTime(p, k);
-      const size = S * item.size;
+      const s = ingredientTime(p, k).splash;
+      if (s <= 0 || s >= 1) return;
+      const [px, py] = PLACES[tall ? "tall" : "wide"][k];
+      const reach = S * (1 - Math.pow(1 - s, 2.5));
+      g.fillStyle = item.juice;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + k * 0.7, far = 0.42 + ((i * 37) % 11) / 32, r = S * (0.008 + ((i * 53) % 7) / 420) * (1 - s * s);
+        g.beginPath();
+        g.arc(W * px + Math.cos(a) * reach * far, H * py + Math.sin(a) * reach * far * 0.8 + S * 0.55 * s * s, r, 0, Math.PI * 2);
+        g.fill();
+      }
+    });
+
+    // Always painted in the same order, so nothing jumps in front when it lands
+    CHOP.forEach((item, k) => {
+      const t = ingredientTime(p, k), size = S * item.size;
+      const [px, py] = PLACES[tall ? "tall" : "wide"][k];
+      const homeX = W * px, homeY = H * py;
+      if (t.enter === 0) return;
       if (t.cut === 0) {
-        if (leave < 1) {
-          const [wx, wy, turn, w] = WAITING[tall ? "tall" : "wide"][k];
-          const depth = 0.6 + w, side = wx < 0.5 ? -1 : 1;
-          flying.push(() => stamp(
-            photos[item.photo],
-            W * wx + side * leave * W * 0.55 + pointer.x * 26 * depth,
-            H * wy + Math.sin(time * 0.8 + k * 1.7) * H * 0.012 - leave * H * 0.1 + pointer.y * 20 * depth,
-            turn + Math.sin(time * 0.5 + k) * 0.05 + side * leave * 0.8,
-            S * w,
-          ));
-        }
-        if (t.enter > 0) {
-          // Drops in and overshoots a little
-          const e = t.enter, y = 1 - Math.pow(1 - e, 3) * Math.cos(e * 4.6);
-          const drift = Math.sin(time * 1.3) * e;
-          flying.push(() => stamp(photos[item.photo], W / 2, stageY - (1 - y) * H * 0.95 + drift * H * 0.008, item.turn + (1 - e) * 0.9 + drift * 0.02, size));
-        }
+        // Swings in from its own side and overshoots a little
+        const away = Math.pow(1 - t.enter, 3) * Math.cos(t.enter * 4.6);
+        const drift = Math.sin(time * 1.3 + k * 1.7) * t.enter;
+        stamp(photos[item.photo], homeX + (px - 0.5) * W * 1.3 * away, homeY - H * 0.85 * away + drift * H * 0.008, item.turn + (1 - t.enter) * 0.9 + drift * 0.05, size, 0, 1 + Math.sin(time * 4.2 + k * 1.3) * 0.01 * t.enter + away * 0.06);
         return;
       }
       const open = 1 - Math.pow(1 - t.cut, 3);
       item.pieces.forEach((piece, i) => {
         const [ox, oy, oturn, osize] = piece.out;
         const late = (i / item.pieces.length) * 0.3;
-        const f = ramp(t.fall, late, late + 0.62);
-        const px = pivot(piece), whole = !!piece.slice && piece.photo === item.photo;
-        const base = whole ? px : 0;
+        const f = ramp(t.fall, late, late + 0.7);
+        const mid = pivot(piece), whole = !!piece.slice && piece.photo === item.photo;
+        const base = whole ? mid : 0;
         // Slices start exactly where the whole photo was; the rest pop out from inside
         const cx = Math.cos(item.turn) * base * size, cy = Math.sin(item.turn) * base * size;
-        const x0 = W / 2 + cx + ox * size * open, y0 = stageY + cy + oy * size * open;
+        const x0 = homeX + cx + ox * size * open, y0 = homeY + cy + oy * size * open;
         const turn0 = item.turn + (oturn - (whole ? 0 : item.turn)) * open;
         const w0 = size * (whole ? 1 + (osize - 1) * open : osize * (0.35 + 0.65 * open));
         let x = x0, y = y0, turn = turn0, w = w0;
         if (!piece.bowl) {
-          const q = f * f;
-          x += (ox >= 0 ? 1 : -1) * W * 1.1 * f;
-          y += H * (0.5 * q - 0.25 * f);
-          turn += f * 2.4 * Math.sign(ox);
+          // Stalks and tops are thrown out to the nearest side
+          const side = px < 0.5 ? -1 : 1;
+          x += side * W * 0.8 * f;
+          y += H * (0.6 * f * f - 0.3 * f);
+          turn += f * 2.4 * side;
           if (f === 1) return;
         } else if (f > 0) {
           const [tx, ty, tturn, tw] = piece.bowl;
           const spread = smooth(f);
           const x1 = bx + tx * bowlW, y1 = by + (BOWL.rim + ty * BOWL.depth) * bowlW;
           x = x0 + (x1 - x0) * spread;
-          y = y0 + (y1 - y0) * f * f - H * 0.09 * 4 * f * (1 - f) * (1 - f);
+          y = y0 + (y1 - y0) * f * f - H * 0.12 * 4 * f * (1 - f) * (1 - f);
           turn = turn0 + (tturn - turn0) * spread;
           w = w0 + (tw * bowlW - w0) * spread;
         }
-        const draw = () => {
-          if (piece.bowl && f > 0.85) {
-            // A soft contact shadow, so pieces sit on each other instead of floating
-            const r = w * (piece.slice ? piece.slice[1] - piece.slice[0] : 1) * 0.72;
-            g.globalAlpha = (f - 0.85) / 0.15;
-            g.drawImage(contact, x - r, y - r * 0.62, r * 2, r * 1.5);
-            g.globalAlpha = 1;
-          }
-          stamp(sprites.get(piece)!, x, y, turn, w, px);
-        };
-        // Settled pieces go straight down, the ones in the air stay above them
-        if (f === 1) draw();
-        else flying.push(draw);
+        if (piece.bowl && f > 0.85) {
+          // A soft contact shadow, so pieces sit on each other instead of floating
+          const r = w * (piece.slice ? piece.slice[1] - piece.slice[0] : 1) * 0.72;
+          g.globalAlpha = (f - 0.85) / 0.15;
+          g.drawImage(contact, x - r, y - r * 0.62, r * 2, r * 1.5);
+          g.globalAlpha = 1;
+        }
+        // Pieces flatten for a moment as they hit the bowl
+        const land = piece.bowl ? ramp(f, 0.8, 1) : 0;
+        stamp(sprites.get(piece)!, x, y, turn, w, mid, 1 - 0.07 * Math.sin(Math.PI * land));
       });
     });
 
-    flying.forEach((draw) => draw());
     g.drawImage(photos["tbc-bowl-front"], bx - bowlW / 2, by, bowlW, bowlW * BOWL.ratio);
+    g.restore();
 
-    // The knife: one white stroke per ingredient
-    CHOP.forEach((_, k) => {
+    if (drop > 0) {
+      const fall = drop * drop, w = leapW + (packW - leapW) * drop, x = midX + (packX - midX) * smooth(drop);
+      const from = floor + (apex - floor) * scale, foot = from + (H * 0.975 - from) * fall;
+      g.save();
+      g.globalAlpha = fall;
+      g.translate(x, H * 0.972);
+      g.scale(1, 0.07);
+      const under = g.createRadialGradient(0, 0, 0, 0, 0, w * 0.62);
+      under.addColorStop(0.55, "rgba(0,0,0,.5)");
+      under.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = under;
+      g.fillRect(-w, -w, w * 2, w * 2);
+      g.restore();
+      // It gives a little as it lands, keeping its foot on the floor
+      const squash = 1 - 0.05 * Math.sin(Math.PI * ramp(end, 0.92, 1));
+      stamp(photos.pack, x, foot - (w * packRatio * squash) / 2, -0.1 * (1 - smooth(drop)), w, 0, squash);
+    }
+
+    // The knife: one white stroke through every ingredient
+    CHOP.forEach((item, k) => {
       const c = ingredientTime(p, k).cut;
       if (c <= 0 || c >= 0.7) return;
-      const s = c / 0.7, long = Math.hypot(W, H) * 0.62 * Math.sin(Math.PI * Math.min(1, s + 0.2)), thick = H * 0.013 * Math.sin(Math.PI * s);
+      const [px, py] = PLACES[tall ? "tall" : "wide"][k];
+      const s = c / 0.7, long = S * 0.78 * Math.sin(Math.PI * Math.min(1, s + 0.2)), thick = S * 0.028 * Math.sin(Math.PI * s);
       g.save();
-      g.translate(W / 2, stageY);
+      g.translate(W * px, H * py);
       g.rotate(-1.18);
       g.fillStyle = "#fff";
       g.beginPath();
@@ -264,18 +319,19 @@ export async function createPhotoScene(canvas: HTMLCanvasElement, onProgress: (p
       canvas.height = Math.round(H * ratio);
       g.setTransform(ratio, 0, 0, ratio, 0, 0);
       g.imageSmoothingQuality = "medium";
-      S = tall ? Math.min(W * 0.86, H * 0.5) : Math.min(W * 0.56, H * 0.84);
-      bowlW = tall ? Math.min(W * 0.92, H * 0.56) : Math.min(W * 0.54, H * 0.86);
-      bowlTop = H * 0.965 - bowlW * BOWL.ratio;
-      rimY = bowlTop + BOWL.rim * bowlW;
-      stageY = tall ? H * 0.38 : (rimY - bowlW * 0.1) * 0.5 + H * 0.06;
-      return { stage: stageY, packBase: rimY + bowlW * 0.08, bowlWidth: bowlW };
+      S = tall ? Math.min(W * 0.46, H * 0.24) : Math.min(W * 0.18, H * 0.42);
+      bowlW = tall ? Math.min(W * 0.84, H * 0.42) : Math.min(W * 0.42, H * 0.58);
+      floor = H * 0.965;
+      bowlTop = floor - bowlW * BOWL.ratio;
+      packBase = bowlTop + (BOWL.rim + 0.1) * bowlW;
+      // The whole pack shows, from under the menu (or the words, on a phone) down to the floor
+      const top = tall ? Math.max(H * 0.515, 352) : Math.max(104, H * 0.13);
+      packW = Math.min(W * (tall ? 0.64 : 0.27), ((H * 0.975 - top) * photos.pack.width) / photos.pack.height);
+      bowlScale = tall ? 0.8 : 1;
+      packX = W * (tall ? 0.38 : 0.64);
+      bowlX = tall ? W * 0.97 - (bowlW * bowlScale) / 2 : Math.min(W * 0.84, W * 0.98 - bowlW / 2);
+      return { packX, packY: H * 0.975 - (packW * photos.pack.height) / photos.pack.width / 2, packWidth: packW, bowlWidth: bowlW };
     },
   };
 }
 export type PhotoScene = Awaited<ReturnType<typeof createPhotoScene>>;
-
-/** How far each backdrop has been wiped across, 0 to 1. The last one is the finale. */
-export function floods(p: number) {
-  return [...INGREDIENTS.map((_, k) => smooth(ingredientTime(p, k).enter)), smooth(clamp01((p - OUTRO_AT + 0.12) / 0.4))];
-}

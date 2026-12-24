@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { BUSINESS, CONTACT, CREDITS, FAQS, LINKS, ORDER, SAMPLES } from "@/content";
-import Logo from "../Logo";
+import Link from "next/link";
+import { BUSINESS, FAQS, SAMPLES } from "@/content";
 import styles from "./more.module.css";
 
 export function Chips() {
@@ -8,15 +8,9 @@ export function Chips() {
     <section id="chips" className={styles.chips}>
       <Image src="/img/chips.webp" alt="A pile of long golden banana chips on dark marble" fill sizes="100vw" />
       <div className={styles.chipsText}>
-        <h2>Amdavadi Style</h2>
-        <p className={styles.kind}>Pepper &amp; salt banana chips</p>
-        <p>Our long chips are carefully cut, perfectly fried in premium oils, and lightly seasoned for a crispy, golden snack.</p>
-        <ul>
-          <li>Rich in fiber</li>
-          <li>No palm oil</li>
-          <li>No trans fat</li>
-        </ul>
-        <a className={styles.button} href={ORDER}>Order by email</a>
+        <h2>Bananas. Rice bran oil. Rock salt.</h2>
+        <p>That’s the whole ingredient list of Amdavadi Style, short enough to read at a glance.</p>
+        <Link className={styles.button} href="/products/amdavadi-style">See what’s inside</Link>
       </div>
     </section>
   );
@@ -27,7 +21,8 @@ export function Business() {
     <section id="business" className={styles.business}>
       <div className={styles.businessIntro}>
         <h2>Snacking at scale</h2>
-        <p>TBC delivers consistent quality and reliable supply for businesses that care about what they serve.</p>
+        <p>Retail, hypermarkets, distribution, hospitality and gifting. We deliver across India, and order quantities stay flexible for a launch.</p>
+        <p>FSSAI licence, GST details, batch documents, certificate of analysis and the lab nutrition report are available on request.</p>
         <a className={`${styles.button} ${styles.dark}`} href={SAMPLES}>Request samples</a>
       </div>
       <dl>
@@ -55,30 +50,5 @@ export function Questions() {
         ))}
       </div>
     </section>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer id="contact" className={styles.footer}>
-      <div className={styles.footerTop}>
-        <p className={styles.hello}>Let’s build something great together.</p>
-        <address>
-          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-          {CONTACT.phones.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>{p}</a>)}
-          <a href={CONTACT.instagram} target="_blank" rel="noreferrer">Instagram</a>
-        </address>
-        <nav aria-label="Footer">{LINKS.map(([l, h]) => <a key={h} href={h}>{l}</a>)}</nav>
-      </div>
-      <div className={styles.sign}><Logo /></div>
-      <details className={styles.credits}>
-        <summary>Photo credits</summary>
-        <ul>
-          {CREDITS.map(([what, who, licence, href]) => (
-            <li key={what}><a href={href} target="_blank" rel="noreferrer">{what}</a> by {who}, {licence}, background removed</li>
-          ))}
-        </ul>
-      </details>
-    </footer>
   );
 }

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import Lenis from "lenis";
-import Image from "next/image";
 import Burst from "../Burst";
 import Preloader from "../Preloader";
-import { createPhotoScene, floods, type PhotoScene } from "./photoScene";
-import { END, ingredientTime, INGREDIENTS, OUTRO_AT, ramp, smooth, TIMING } from "./timing";
+import Packs from "./PackTurn";
+import { createPhotoScene, type PhotoScene } from "./photoScene";
+import { END, OUTRO_AT, ramp, smooth, TIMING } from "./timing";
 import styles from "./hero.module.css";
 
 export default function Hero() {
@@ -16,8 +17,8 @@ export default function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const intro = useRef<HTMLDivElement>(null);
   const outro = useRef<HTMLDivElement>(null);
-  const backs = useRef<(HTMLDivElement | null)[]>([]);
-  const words = useRef<(HTMLDivElement | null)[]>([]);
+  const back = useRef<HTMLDivElement>(null);
+  const real = useRef<HTMLParagraphElement>(null);
   const [loaded, setLoaded] = useState(0);
 
   useEffect(() => {
@@ -26,64 +27,50 @@ export default function Hero() {
     let scene: PhotoScene | undefined;
     let dead = false;
     let last = -1;
-    const pointer = { x: 0, y: 0 }, eased = { x: 0, y: 0 };
     const lenis = still ? undefined : new Lenis({ lerp: 0.09, anchors: { offset: 0 } });
     lenis?.stop();
 
     const measure = () => {
       const size = scene?.resize(view.clientWidth, view.clientHeight);
       if (size) {
-        view.style.setProperty("--stage", `${size.stage}px`);
-        view.style.setProperty("--pack-base", `${size.packBase}px`);
+        view.style.setProperty("--pack-x", `${size.packX}px`);
+        view.style.setProperty("--pack-y", `${size.packY}px`);
+        view.style.setProperty("--w", `${size.packWidth}px`);
         view.style.setProperty("--bowl", `${size.bowlWidth}px`);
       }
       last = -1;
     };
 
     const paintText = (p: number) => {
-      const wiped = floods(p), top = wiped.lastIndexOf(1);
-      wiped.forEach((f, k) => {
-        const el = backs.current[k]!;
-        // Colours that are fully covered need no layer, and a full one needs no clipping
-        el.style.display = f === 0 || k < top ? "none" : "block";
-        el.style.clipPath = f === 1 ? "none" : "";
-        el.style.setProperty("--wipe", `${f}`);
-      });
+      const wipe = smooth(ramp(p, TIMING.enter, TIMING.enter + 0.45));
+      back.current!.style.display = wipe === 0 ? "none" : "block";
+      back.current!.style.clipPath = wipe === 1 ? "none" : "";
+      back.current!.style.setProperty("--wipe", `${wipe}`);
+      const say = smooth(ramp(p, 0.7, 1.05)) * (1 - smooth(ramp(p, 1.75, 2.1)));
+      real.current!.style.visibility = say === 0 ? "hidden" : "visible";
+      real.current!.style.setProperty("--say", `${say}`);
       const out = smooth(ramp(p, 0.05, TIMING.intro * 0.58));
       intro.current!.style.opacity = `${1 - out}`;
       intro.current!.style.transform = `translateY(${-out * 12}vh)`;
       intro.current!.style.visibility = out === 1 ? "hidden" : "visible";
-      const end = ramp(p, OUTRO_AT, OUTRO_AT + 0.6);
+      const end = ramp(p, OUTRO_AT, OUTRO_AT + 0.75);
       outro.current!.style.visibility = end === 0 ? "hidden" : "visible";
-      outro.current!.style.setProperty("--burst", `${smooth(ramp(end, 0, 0.6))}`);
-      outro.current!.style.setProperty("--pack", `${1 - Math.pow(1 - ramp(end, 0.2, 0.9), 3)}`);
-      outro.current!.style.setProperty("--say", `${smooth(ramp(end, 0.55, 1))}`);
-      words.current.forEach((el, k) => {
-        if (!el) return;
-        const t = ingredientTime(p, k);
-        const rise = smooth(ramp(t.enter, 0.4, 1));
-        const split = 1 - Math.pow(1 - ramp(t.cut, 0, 0.5), 3);
-        const leave = Math.pow(ramp(t.fall, 0.15, 0.75), 2);
-        el.style.display = rise === 0 || leave === 1 ? "none" : "block";
-        el.style.setProperty("--rise", `${1 - rise}`);
-        el.style.setProperty("--split", `${split}`);
-        el.style.setProperty("--leave", `${leave}`);
-      });
+      outro.current!.style.setProperty("--burst", `${smooth(ramp(end, 0.4, 0.85))}`);
+      outro.current!.style.setProperty("--say", `${smooth(ramp(end, 0.5, 1))}`);
     };
 
     const tick = (time: number) => {
+      if (!back.current) return; // leaving the page
       lenis?.raf(time * 1000);
       const h = view.clientHeight || 1;
       const p = still ? END : Math.min(END, Math.max(0, -root.getBoundingClientRect().top / h));
       if (root.getBoundingClientRect().bottom < 0) return;
-      eased.x += (pointer.x - eased.x) * 0.06;
-      eased.y += (pointer.y - eased.y) * 0.06;
-      // Whole ingredients drift, so keep drawing until the last one is chopped
-      const drifting = !still && p < TIMING.intro + TIMING.step * 4;
+      // Whole ingredients drift, so keep drawing until they are chopped
+      const drifting = !still && p > TIMING.enter && p < TIMING.cut + 0.1;
       if (p === last && !drifting) return;
       if (p !== last) paintText(p);
       last = p;
-      scene?.render(p, still ? 0 : time, eased);
+      scene?.render(p, still ? 0 : time);
     };
 
     (async () => {
@@ -102,12 +89,6 @@ export default function Hero() {
       if (!dead) setLoaded(1);
     })();
 
-    const point = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      pointer.x = e.clientX / innerWidth - 0.5;
-      pointer.y = e.clientY / innerHeight - 0.5;
-    };
-    window.addEventListener("pointermove", point, { passive: true });
     const opened = () => lenis?.start();
     window.addEventListener("tbc:open", opened);
     const observer = new ResizeObserver(measure);
@@ -117,7 +98,6 @@ export default function Hero() {
     return () => {
       dead = true;
       window.removeEventListener("tbc:open", opened);
-      window.removeEventListener("pointermove", point);
       observer.disconnect();
       gsap.ticker.remove(tick);
       lenis?.destroy();
@@ -129,34 +109,24 @@ export default function Hero() {
       <Preloader progress={loaded} onOpen={() => window.dispatchEvent(new Event("tbc:open"))} />
       <section ref={section} id="top" className={styles.hero} style={{ "--length": END + 1 } as React.CSSProperties}>
         <div ref={stage} className={styles.stage}>
-          {[...INGREDIENTS.map((i) => i.back), "var(--cream)"].map((color, k) => (
-            <div key={k} ref={(el) => { backs.current[k] = el; }} className={styles.back} style={{ background: color }} />
-          ))}
-
-          {INGREDIENTS.map(({ name, ink }, k) => (
-            <div
-              key={name}
-              ref={(el) => { words.current[k] = el; }}
-              className={styles.word}
-              style={{ "--letters": name.length, color: ink } as React.CSSProperties}
-              aria-hidden="true"
-            >
-              <span className={styles.left}>{name}</span>
-              <span className={styles.right}>{name}</span>
-            </div>
-          ))}
+          <div ref={back} className={styles.back} />
+          <p ref={real} className={`${styles.big} ${styles.real}`}><span>Real </span><span>ingredients.</span></p>
 
           <div ref={intro} className={styles.intro}>
-            <h1>Snack the better way</h1>
-            <p>Real ingredients, no palm oil. Scroll to start chopping.</p>
+            <div>
+              <h1>Snack the better way</h1>
+              <p>Real ingredients, no palm oil. Scroll to start chopping.</p>
+            </div>
+            <Packs />
           </div>
 
           <div ref={outro} className={styles.outro}>
             <Burst className={styles.burst} />
-            <div className={styles.packSlot}>
-              <Image src="/img/pack.webp" alt="Amdavadi Style banana chips pack, pepper and salt" width={836} height={1280} sizes="380px" loading="eager" />
+            <div className={styles.say}>
+              <h2>No palm oil. <br />No compromises.</h2>
+              <p>Long banana chips, cut lengthwise in the Amdavadi farsaan tradition and fried in 100% rice bran oil.</p>
+              <Link href="/products">Choose your flavour</Link>
             </div>
-            <p className={styles.big}><span>No palm oil. </span><span>No compromises.</span></p>
           </div>
 
           <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />

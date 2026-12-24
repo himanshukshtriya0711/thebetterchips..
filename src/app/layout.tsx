@@ -8,7 +8,7 @@ const body = Mukta({ weight: ["400", "600"], subsets: ["latin"], variable: "--fo
 
 export const metadata: Metadata = {
   title: "The Better Chips: palm-oil-free chips",
-  description: "Premium chips crafted with quality oils and clean-label ingredients. No palm oil. No compromises.",
+  description: "Long-cut banana chips fried in 100% rice bran oil, in three Indian flavours. No palm oil. No compromises.",
 };
 export const viewport: Viewport = { themeColor: "#141212" };
 

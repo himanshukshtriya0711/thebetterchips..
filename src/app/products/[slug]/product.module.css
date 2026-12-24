@@ -1,0 +1,41 @@
+.top { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 4vw, 70px); align-items: center; min-height: 100svh; padding: 110px var(--gutter) 60px; background: #f08a12; color: var(--black); overflow: clip; }
+.peri { background: #a81a08; color: var(--cream); }
+.rajwadi { background: #0f5a43; color: var(--cream); }
+.show { width: min(100%, 86svh); margin-inline: auto; }
+.early { margin-top: 0.6rem; text-align: center; }
+.text { max-width: 36rem; font-size: 1.2rem; line-height: 1.5; }
+.top h1 { font-size: clamp(3.2rem, 6.6vw, 6.4rem); line-height: 0.88; }
+.kind { margin: 1rem 0 0.7rem; font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+.text dl { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 1.4rem 0; }
+.text dt { font-size: 1rem; }
+.text dd { font-weight: 600; }
+.buy { padding: 14px 16px; border: 3px solid var(--black); border-radius: 22px; background: var(--cream); color: var(--black); }
+.top :focus-visible, .inside :focus-visible, .others :focus-visible { outline-color: var(--black); }
+
+.inside { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(32px, 6vw, 100px); padding: clamp(80px, 13vh, 140px) var(--gutter); background: var(--cream); color: var(--black); }
+.inside h2, .nutrition h2, .others h2 { font-size: clamp(2.4rem, 4.4vw, 4rem); }
+.inside ul { margin-top: 1.6rem; list-style: none; font-family: var(--font-display); font-size: clamp(2.2rem, 5.4vw, 5rem); line-height: 1.02; }
+.inside ul li { padding: 0.22em 0; border-top: 4px solid var(--black); }
+.label { align-self: end; font-size: 1.12rem; line-height: 1.5; }
+.label h3 { margin-top: 1.5rem; font-size: 1.4rem; }
+.label p { margin-top: 0.4rem; }
+
+.nutrition { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 100px); padding: clamp(80px, 13vh, 140px) var(--gutter); background: var(--black); color: var(--cream); }
+.nutrition p { margin-top: 1rem; max-width: 26em; font-size: 1.15rem; line-height: 1.5; }
+.nutrition table { width: 100%; border-collapse: collapse; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+.nutrition th { font-weight: 600; text-align: left; }
+.nutrition :is(th, td) { padding: 0.42rem 0; }
+.nutrition td { white-space: nowrap; }
+.nutrition :is(td, thead th:not(:first-child)) { padding-left: 1rem; text-align: right; }
+.nutrition thead { color: var(--yellow); }
+.nutrition tbody tr:not([data-part="true"]) { border-top: 1px solid rgb(243 234 220 / 0.35); }
+.nutrition [data-part="true"] th { padding-left: 1.2rem; font-weight: 400; }
+
+.others { padding: clamp(80px, 13vh, 140px) var(--gutter); background: var(--yellow); color: var(--black); overflow-x: clip; }
+.others h2 { max-width: 880px; margin-inline: auto; }
+
+@media (max-width: 900px) {
+  .top, .inside, .nutrition { grid-template-columns: minmax(0, 1fr); }
+  .top { padding-top: 100px; }
+  .show { width: min(100%, 420px); }
+}

@@ -18,6 +18,8 @@ export default function Beliefs() {
       const c = Math.min(1, Math.max(0, (p * (cuts + 0.35) - i - 0.35) / 0.65));
       el.style.setProperty("--stroke", `${Math.min(1, c / 0.22)}`);
       el.style.setProperty("--open", `${Math.pow(Math.max(0, (c - 0.18) / 0.82), 1.7)}`);
+      // In one piece until the knife is through, so no seam shows
+      el.dataset.cut = `${c > 0.18}`;
       el.style.visibility = c === 1 ? "hidden" : "visible";
     });
   });
@@ -30,7 +32,7 @@ export default function Beliefs() {
             <div className={styles.face}>
               <h2>{b.title}</h2>
               <p>{b.text}</p>
-              <Image className={styles[b.image]} src={b.image === "pack" ? "/img/pack.webp" : `/img/real/${b.image}.webp`} alt="" width={b.w} height={b.h} sizes="(max-width: 900px) 90vw, 60vw" />
+              <Image className={styles[b.image]} src={b.src} alt="" width={b.w} height={b.h} sizes="(max-width: 900px) 90vw, 60vw" />
             </div>
           );
           return (

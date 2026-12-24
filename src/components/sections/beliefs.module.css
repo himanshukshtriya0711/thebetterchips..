@@ -2,8 +2,9 @@
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--cream); }
 .panel { --open: 0; --stroke: 0; position: absolute; inset: 0; }
 .top, .bottom { position: absolute; inset: 0; }
-.panel:not(:last-child) .top { clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%); transform: translate(calc(var(--open) * -12%), calc(var(--open) * -115%)) rotate(calc(var(--open) * -6deg)); }
+.panel[data-cut="true"] .top { clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%); transform: translate(calc(var(--open) * -12%), calc(var(--open) * -115%)) rotate(calc(var(--open) * -6deg)); }
 .bottom { clip-path: polygon(0 61.7%, 100% 37.7%, 100% 100%, 0 100%); transform: translate(calc(var(--open) * 12%), calc(var(--open) * 115%)) rotate(calc(var(--open) * -6deg)); }
+.panel:not([data-cut="true"]) .bottom { visibility: hidden; }
 .stroke {
   position: absolute;
   left: -5%;
@@ -26,20 +27,21 @@
 .face h2 { position: relative; z-index: 1; font-size: min(13.5vw, 25svh); line-height: 0.86; max-width: 6em; }
 .face p { position: relative; z-index: 1; margin-top: 1.4rem; max-width: 24em; font-size: clamp(1.15rem, 1.7vw, 1.6rem); font-weight: 600; line-height: 1.4; }
 .face img { position: absolute; height: auto; }
-.bunch { right: 2vw; bottom: 4svh; width: min(58vw, 98svh); rotate: -6deg; }
-.spinach { right: -3vw; bottom: 0; width: min(60vw, 100svh); rotate: 8deg; }
+.banana { right: 3vw; bottom: 9svh; width: min(56vw, 104svh); rotate: -6deg; }
+.spinach { right: 2vw; bottom: 7svh; width: min(60vw, 112svh); rotate: -7deg; }
 .pile { right: 0; bottom: 5svh; width: min(70vw, 118svh); }
 .pack { right: 4.5vw; bottom: -5svh; width: min(26vw, 44svh); rotate: 5deg; }
 
 @media (max-width: 900px) {
   .face h2 { font-size: 19vw; }
-  .bunch, .pile { width: 100vw; right: -4vw; bottom: 8svh; }
-  .spinach { width: 104vw; right: -14vw; bottom: 4svh; }
+  .pile { width: 100vw; right: -4vw; bottom: 8svh; }
+  .banana { width: 92vw; right: 4vw; bottom: 14svh; }
+  .spinach { width: 104vw; right: -10vw; bottom: 12svh; }
   .pack { width: min(64vw, 34svh); right: 10vw; }
 }
 @media (prefers-reduced-motion: reduce) {
   .beliefs, .stage { height: auto; position: static; }
   .panel { position: relative; visibility: visible !important; height: 100svh; }
-  .panel:not(:last-child) .top { clip-path: none; transform: none; }
+  .panel[data-cut] .top { clip-path: none; transform: none; }
   .bottom, .stroke { display: none; }
 }

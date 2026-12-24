@@ -19,13 +19,18 @@
 .header nav a:hover { color: var(--yellow); }
 .cta { padding: 0.6em 1.1em; border-radius: 99px; background: var(--yellow); color: var(--black); text-decoration: none; white-space: nowrap; }
 .cta:hover { background: var(--cream); }
+.cart { position: relative; display: grid; place-items: center; width: 44px; height: 44px; color: var(--cream); }
+.cart:hover { color: var(--yellow); }
+.cart b { position: absolute; top: 0; right: -2px; min-width: 20px; padding: 0 5px; border-radius: 99px; background: var(--yellow); color: var(--black); font-size: 0.85rem; line-height: 20px; text-align: center; animation: pop 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes pop { from { transform: scale(0.3); } }
+@media (prefers-reduced-motion: reduce) { .cart b { animation: none; } }
 .menu { display: none; }
 .menu summary { list-style: none; cursor: pointer; padding: 0.6em 0.4em; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu nav { position: absolute; top: calc(100% + 8px); left: 0; right: 0; display: grid; padding: 12px 22px; border-radius: 20px; background: var(--black); }
 .menu nav a { padding: 0.5em 0; font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; }
 @media (max-width: 900px) {
-  .links { display: none; }
+  .links, .cta { display: none; }
   .menu { display: block; }
   .header { padding-left: 14px; }
 }

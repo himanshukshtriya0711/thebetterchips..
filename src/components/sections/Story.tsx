@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef } from "react";
+import { STORY } from "@/content";
 import Burst from "../Burst";
 import Reel from "../Reel";
 import { useScrollProgress } from "../useScrollProgress";
 import styles from "./story.module.css";
 
-const TEXT = "We believe snacking should be simple, honest, and delicious. That’s why every chip we make reflects our commitment to quality and transparency.".split(" ");
+const TEXT = STORY.split(" ");
 
 export default function Story() {
   const root = useRef<HTMLElement>(null);
