@@ -1,0 +1,31 @@
+.header {
+  position: fixed;
+  z-index: 20;
+  top: 12px;
+  left: clamp(10px, 2vw, 28px);
+  right: clamp(10px, 2vw, 28px);
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 34px);
+  padding: 10px 12px 10px 20px;
+  border-radius: 20px;
+  color: var(--cream);
+  font-weight: 600;
+  background: var(--black);
+}
+.home { margin-right: auto; text-decoration: none; font-size: 0.72rem; }
+.links { display: flex; gap: clamp(14px, 2.2vw, 34px); }
+.header nav a { text-decoration: none; }
+.header nav a:hover { color: var(--yellow); }
+.cta { padding: 0.6em 1.1em; border-radius: 99px; background: var(--yellow); color: var(--black); text-decoration: none; white-space: nowrap; }
+.cta:hover { background: var(--cream); }
+.menu { display: none; }
+.menu summary { list-style: none; cursor: pointer; padding: 0.6em 0.4em; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu nav { position: absolute; top: calc(100% + 8px); left: 0; right: 0; display: grid; padding: 12px 22px; border-radius: 20px; background: var(--black); }
+.menu nav a { padding: 0.5em 0; font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; }
+@media (max-width: 900px) {
+  .links { display: none; }
+  .menu { display: block; }
+  .header { padding-left: 14px; }
+}

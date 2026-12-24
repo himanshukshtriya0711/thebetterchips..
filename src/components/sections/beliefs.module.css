@@ -1,0 +1,45 @@
+.beliefs { height: calc(var(--count) * 105svh); }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--cream); }
+.panel { --open: 0; --stroke: 0; position: absolute; inset: 0; }
+.top, .bottom { position: absolute; inset: 0; }
+.panel:not(:last-child) .top { clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%); transform: translate(calc(var(--open) * -12%), calc(var(--open) * -115%)) rotate(calc(var(--open) * -6deg)); }
+.bottom { clip-path: polygon(0 61.7%, 100% 37.7%, 100% 100%, 0 100%); transform: translate(calc(var(--open) * 12%), calc(var(--open) * 115%)) rotate(calc(var(--open) * -6deg)); }
+.stroke {
+  position: absolute;
+  left: -5%;
+  top: calc(50% - 4px);
+  width: 110%;
+  height: 8px;
+  background: #fff;
+  clip-path: polygon(0 50%, 60% 0, 100% 50%, 60% 100%);
+  rotate: calc(-1 * atan2(24vh, 100vw));
+  transform: scaleX(var(--stroke));
+  transform-origin: left;
+  opacity: calc((1 - var(--open) * 30) * min(1, var(--stroke) * 1000));
+}
+
+.face { position: relative; height: 100%; padding: clamp(100px, 15svh, 160px) var(--gutter) 0; background: var(--yellow); color: var(--black); overflow: hidden; }
+.panel:nth-child(1) .face { background: #0f5a43; color: var(--cream); }
+.panel:nth-child(2) .face { background: var(--black); color: var(--cream); }
+.panel:nth-child(3) .face { background: #5c1a0b; color: var(--cream); }
+.panel:nth-child(4) .face { background: var(--yellow); }
+.face h2 { position: relative; z-index: 1; font-size: min(13.5vw, 25svh); line-height: 0.86; max-width: 6em; }
+.face p { position: relative; z-index: 1; margin-top: 1.4rem; max-width: 24em; font-size: clamp(1.15rem, 1.7vw, 1.6rem); font-weight: 600; line-height: 1.4; }
+.face img { position: absolute; height: auto; }
+.bunch { right: 2vw; bottom: 4svh; width: min(58vw, 98svh); rotate: -6deg; }
+.spinach { right: -3vw; bottom: 0; width: min(60vw, 100svh); rotate: 8deg; }
+.pile { right: 0; bottom: 5svh; width: min(70vw, 118svh); }
+.pack { right: 4.5vw; bottom: -5svh; width: min(26vw, 44svh); rotate: 5deg; }
+
+@media (max-width: 900px) {
+  .face h2 { font-size: 19vw; }
+  .bunch, .pile { width: 100vw; right: -4vw; bottom: 8svh; }
+  .spinach { width: 104vw; right: -14vw; bottom: 4svh; }
+  .pack { width: min(64vw, 34svh); right: 10vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beliefs, .stage { height: auto; position: static; }
+  .panel { position: relative; visibility: visible !important; height: 100svh; }
+  .panel:not(:last-child) .top { clip-path: none; transform: none; }
+  .bottom, .stroke { display: none; }
+}

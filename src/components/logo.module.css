@@ -1,0 +1,2 @@
+.logo { display: inline-grid; justify-items: center; font-family: var(--font-logo); font-size: 1.6em; line-height: 0.92; letter-spacing: -0.02em; }
+.logo b { font-weight: 400; }

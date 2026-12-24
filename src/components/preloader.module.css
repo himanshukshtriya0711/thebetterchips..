@@ -1,0 +1,19 @@
+.preloader { --fill: 0; position: fixed; inset: 0; z-index: 50; overflow: hidden; }
+.half { position: absolute; inset: 0; display: grid; place-items: center; background: var(--black); color: var(--yellow); }
+.top { clip-path: polygon(0 0, 100% 0, 100% 40%, 0 60%); }
+.bottom { clip-path: polygon(0 59.6%, 100% 39.6%, 100% 100%, 0 100%); }
+.mark { position: relative; font-size: clamp(2.6rem, 7vw, 6.5rem); }
+.empty { opacity: 0.16; }
+.full { position: absolute; inset: 0; clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0); }
+.stroke {
+  position: absolute;
+  left: -5%;
+  top: calc(50% - 4px);
+  width: 110%;
+  height: 8px;
+  background: #fff;
+  clip-path: polygon(0 50%, 60% 0, 100% 50%, 60% 100%);
+  rotate: calc(-1 * atan2(20vh, 100vw));
+  transform: scaleX(0);
+  transform-origin: left;
+}

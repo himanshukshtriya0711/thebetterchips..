@@ -1,0 +1,25 @@
+.story {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(32px, 5vw, 90px);
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(100px, 14vh, 160px) var(--gutter);
+  background: var(--cream);
+  color: var(--black);
+  overflow: hidden;
+}
+.story h2 { font-size: clamp(3.4rem, 8.4vw, 8.6rem); }
+.text { margin-top: 2rem; max-width: 25em; font-size: clamp(1.3rem, 1.9vw, 1.8rem); font-weight: 600; line-height: 1.35; }
+.text span { opacity: clamp(0.18, calc((var(--p, 1) * 1.15 - 0.3) * var(--n) / 0.8 - var(--i)), 1); }
+.clip { position: relative; justify-self: center; width: min(100%, 390px, 44svh); rotate: calc(4deg + (1 - var(--p, 1)) * 14deg); translate: 0 calc((1 - var(--p, 1)) * 90px); }
+.reel { position: relative; aspect-ratio: 9 / 16; }
+.burst { position: absolute; left: 50%; top: 50%; width: 190%; color: var(--yellow); translate: -50% -50%; rotate: calc(var(--p, 1) * 60deg); }
+.clip figcaption { position: absolute; left: -12%; bottom: 7%; padding: 0.35em 0.8em; background: var(--black); color: var(--yellow); font-family: var(--font-display); font-size: clamp(1.4rem, 2.2vw, 2.1rem); rotate: -8deg; pointer-events: none; }
+@media (max-width: 900px) {
+  .story { grid-template-columns: 1fr; gap: 90px; padding-bottom: 130px; }
+  .story h2 { font-size: 16.5vw; }
+  .clip { width: min(72%, 330px); }
+  .burst { width: 170%; }
+  .clip figcaption { left: -8%; }
+}
