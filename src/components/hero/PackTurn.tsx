@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { type Flavour, FLAVOURS } from "@/content";
+import type { Flavour, Theme } from "@/content";
+import { useSite } from "../SiteContext";
 import { createPack, DROPS } from "./packModel";
 import styles from "./hero.module.css";
 
@@ -14,10 +15,10 @@ const RATIO = 836 / 1280;
 /** Size of the opening under the cursor, in pack heights. */
 const REACH = 0.15;
 
-const SPICE: Record<Flavour["theme"], readonly [number, number, number]> = { amdavadi: [1, 1, 1], peri: [1, 0.7, 0.62], rajwadi: [0.98, 0.9, 0.7] };
+const SPICE: Record<Theme, readonly [number, number, number]> = { plum: [1, 0.8, 0.72], ocean: [1, 1, 0.95], amdavadi: [1, 1, 1], peri: [1, 0.7, 0.62], rajwadi: [0.98, 0.9, 0.7] };
 
 /** One pack. It turns to face the cursor; with the cursor (or a finger) on it, it faces front and shows the chips inside. Left alone it sways. */
-function PackTurn({ flavour, place }: { flavour: Flavour; place: -1 | 0 | 1 }) {
+function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
   const slot = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -120,17 +121,26 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: -1 | 0 | 1 }) {
   }, [flavour, place]);
 
   return (
-    <div ref={slot} className={styles.turn} data-pack style={{ "--place": place } as React.CSSProperties}>
+    <div ref={slot} className={styles.turn} data-pack data-out-of-stock={flavour.soldOut || undefined} style={{ "--place": place, "--layer": 10 - Math.round(Math.abs(place) * 2) } as React.CSSProperties}>
       <Image src={flavour.image} alt={`${flavour.name} banana chips pack`} width={836} height={1280} sizes="(max-aspect-ratio: 1/1) 48vw, 22vw" loading="eager" />
       <canvas ref={canvas} aria-hidden="true" />
+      {flavour.soldOut && <strong className={styles.gone}>Out of stock</strong>}
       <Link href={`/products/${flavour.slug}`}>{flavour.name}</Link>
     </div>
   );
 }
 
-/** The three flavours. The outer two slide out from behind the first when the curtain opens. */
+const MOST = 5;
+
+/** The first five flavours, the first one in front in the middle. The outer ones slide out from behind when the curtain opens. */
 export default function Packs() {
+  const { flavours } = useSite();
   const trio = useRef<HTMLDivElement>(null);
+  const packs = flavours.slice(0, MOST), wide = (packs.length - 1) / 2;
+  // Places from the middle outwards, left before right, so the order in the admin panel is the order of importance
+  const places = packs.map((_, i) => i - wide).sort((a, b) => Math.abs(a) - Math.abs(b) || a - b);
+  // Back in reading order for keyboards
+  const shown = packs.map((flavour, i) => ({ flavour, place: places[i] })).sort((a, b) => a.place - b.place);
   useEffect(() => {
     const el = trio.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -140,10 +150,8 @@ export default function Packs() {
     return () => window.removeEventListener("tbc:open", out);
   }, []);
   return (
-    <div ref={trio} className={styles.trio}>
-      <PackTurn flavour={FLAVOURS[1]} place={-1} />
-      <PackTurn flavour={FLAVOURS[0]} place={0} />
-      <PackTurn flavour={FLAVOURS[2]} place={1} />
+    <div ref={trio} className={styles.trio} style={{ "--wide": 0.57 + 0.56 * (packs.length - 1) } as React.CSSProperties}>
+      {shown.map(({ flavour, place }) => <PackTurn key={flavour.slug} flavour={flavour} place={place} />)}
     </div>
   );
 }

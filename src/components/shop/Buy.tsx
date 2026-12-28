@@ -3,21 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
+import { useSite } from "@/components/SiteContext";
 import type { Flavour } from "@/content";
-import { countOf, MAX_PACKS, priceOf, rupees, TRIAL } from "@/shop";
+import { countOf, MAX_PACKS, priceOf, rupees, trialFor } from "@/shop";
 import styles from "../sections/products.module.css";
 import Counter from "./Counter";
 import { setPacks, useCart } from "./cart";
 
 /** Price, "Add to cart", and the counter once a pack is in. */
 export default function Buy({ flavour }: { flavour: Flavour }) {
-  const cart = useCart() ?? {};
+  const cart = useCart() ?? {}, trial = trialFor(useSite());
   const count = cart[flavour.slug] ?? 0, full = countOf(cart) >= MAX_PACKS;
   const price = priceOf(flavour);
   const pop = useRef<HTMLDivElement>(null);
 
   const change = (packs: number) => {
-    setPacks(flavour.slug, packs);
+    setPacks(cart, flavour.slug, packs);
     if (packs <= count || full || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // A handful of chips jumps out of the button
     [...pop.current!.children].forEach((chip, i) => {
@@ -35,12 +36,12 @@ export default function Buy({ flavour }: { flavour: Flavour }) {
 
   return (
     <div className={styles.buy}>
-      <p className={styles.price}>{price === null ? "Price on request" : rupees(price)}{TRIAL && price !== null && <small>test price</small>}</p>
+      <p className={styles.price}>{price === null ? "Price on request" : rupees(price)}{trial && price !== null && <small>test price</small>}</p>
       {count === 0 ? (
-        <button type="button" className={styles.button} disabled={full} onClick={() => change(1)}>{full ? "Cart is full" : "Add to cart"}</button>
+        <button type="button" className={styles.button} disabled={full || flavour.soldOut} onClick={() => change(1)}>{flavour.soldOut ? "Out of stock" : full ? "Cart is full" : "Add to cart"}</button>
       ) : (
         <>
-          <Counter packs={count} name={flavour.name} full={full} onChange={change} />
+          <Counter packs={count} name={flavour.name} full={full || flavour.soldOut} onChange={change} />
           <Link className={styles.button} href="/cart">Go to cart</Link>
         </>
       )}

@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type PointerEvent, useEffect, useRef } from "react";
-import { type Flavour, FLAVOURS, type Offer } from "@/content";
+import { type Flavour, type Offer, offerLink } from "@/content";
 import Burst from "../Burst";
 import Logo from "../Logo";
+import { useSite } from "../SiteContext";
 import Buy from "../shop/Buy";
 import styles from "./products.module.css";
 
@@ -20,6 +21,7 @@ const Chip = ({ n, className }: { n: 0 | 1 | 2; className: string }) => {
 };
 
 function Scene({ item }: { item: Item }) {
+  const { flavours } = useSite();
   if ("slug" in item)
     return (
       <>
@@ -44,7 +46,7 @@ function Scene({ item }: { item: Item }) {
     );
   return (
     <>
-      <div className={styles.row}>{[0, 1, 2, 1, 0].map((n, i) => <Pack key={i} src={FLAVOURS[n].image} />)}</div>
+      <div className={styles.row}>{[0, 1, 2, 1, 0].map((n, i) => <Pack key={i} src={flavours[n % flavours.length].image} />)}</div>
       <div className={styles.box}><Logo bang="var(--yellow)" /></div>
     </>
   );
@@ -67,6 +69,7 @@ export function Showcase({ flavour }: { flavour: Flavour }) {
 }
 
 function Card({ item, index }: { item: Item; index: number }) {
+  const site = useSite();
   const flavour = "slug" in item ? item : null;
   const scene = (
     <>
@@ -75,7 +78,7 @@ function Card({ item, index }: { item: Item; index: number }) {
     </>
   );
   return (
-    <li className={styles.slot} style={{ "--i": index } as React.CSSProperties}>
+    <li className={styles.slot} style={{ "--i": index % 3 } as React.CSSProperties}>
       <article className={`${styles.card} ${styles[item.theme]}`} onPointerMove={lean} data-card>
         <h3 className={styles.banner}>{flavour ? <Link href={`/products/${flavour.slug}`}>{item.name}</Link> : item.name}</h3>
         {/* The name above is the link for keyboards and screen readers */}
@@ -93,7 +96,7 @@ function Card({ item, index }: { item: Item; index: number }) {
               </li>
             ))}
           </ul>
-          {"slug" in item ? <Buy flavour={item} /> : <div className={styles.buy}><a className={styles.button} href={item.href}>{item.action}</a></div>}
+          {"slug" in item ? <Buy flavour={item} /> : <div className={styles.buy}><a className={styles.button} href={offerLink(site, item.theme)}>{item.action}</a></div>}
         </div>
       </article>
     </li>
@@ -116,19 +119,20 @@ export function CardList({ items, deck = false }: { items: readonly Item[]; deck
 
   return (
     <ul ref={list} className={`${styles.list} ${deck ? styles.deck : styles.grid}`} data-dealt={deck ? "false" : "true"} data-count={items.length}>
-      {items.map((item, i) => <Card key={item.name} item={item} index={i} />)}
+      {items.map((item, i) => <Card key={"slug" in item ? item.slug : item.theme} item={item} index={i} />)}
     </ul>
   );
 }
 
 export default function Products() {
+  const site = useSite();
   return (
     <section id="products" className={styles.products}>
       <div className={styles.head}>
-        <h2>Three flavours, one long cut</h2>
+        <h2>{site.products.title}</h2>
         <Link href="/products">See all products</Link>
       </div>
-      <CardList items={FLAVOURS} deck />
+      <CardList items={site.flavours} deck />
     </section>
   );
 }

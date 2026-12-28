@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { CONTACT, CREDITS, LINKS } from "@/content";
+import { CREDITS, LINKS } from "@/content";
 import styles from "./footer.module.css";
 import Logo from "./Logo";
+import { useSite } from "./SiteContext";
 
 /** Which chip photo, where it lands (from the right and bottom, in em of the logo), its turn and its size. */
 const CHIPS = [
@@ -19,6 +20,7 @@ const SIZE = [[486, 203], [560, 65], [432, 253]] as const;
 
 /** `home` is "/" on pages other than the home page, so the section links lead back there. */
 export default function Footer({ home = "" }: { home?: string }) {
+  const { contact } = useSite();
   const root = useRef<HTMLElement>(null);
   const pile = useRef<HTMLDivElement>(null);
 
@@ -50,9 +52,9 @@ export default function Footer({ home = "" }: { home?: string }) {
       <div className={styles.main}>
         <p className={styles.hello}>Let’s build something great together.</p>
         <address>
-          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-          {CONTACT.phones.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>{p}</a>)}
-          <a href={CONTACT.instagram} target="_blank" rel="noreferrer">Instagram</a>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          {contact.phones.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>{p}</a>)}
+          <a href={contact.instagram} target="_blank" rel="noreferrer">Instagram</a>
         </address>
         <nav aria-label="Footer">{LINKS.map(([l, h]) => h.startsWith("/") ? <Link key={h} href={h}>{l}</Link> : <a key={h} href={home + h}>{l}</a>)}</nav>
         <div className={styles.sign} onClick={toss}>

@@ -4,3 +4,6 @@ button.reel { cursor: pointer; }
 .sound { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); color: var(--black); transition: scale 0.2s; }
 .reel:hover .sound { scale: 1.12; }
 .reel[aria-pressed="true"] .sound { background: var(--cream); }
+/* Header, a 4:5 video and the row of icons; the likes and comments below are cut off */
+.instagram.instagram { aspect-ratio: auto; background: #fff; container-type: inline-size; }
+.instagram iframe { display: block; width: 100%; height: calc(125cqw + 139px); border: 0; }

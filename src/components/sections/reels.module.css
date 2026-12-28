@@ -1,4 +1,4 @@
-.reels { height: 330svh; background: var(--black); color: var(--cream); }
+.reels { height: calc(130svh + var(--count) * 40svh); background: var(--black); color: var(--cream); }
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; align-items: center; }
 .track { display: flex; align-items: center; gap: clamp(28px, 3.6vw, 64px); width: max-content; padding: 60px var(--gutter) 0; will-change: transform; }
 .intro { width: min(44vw, 640px); }

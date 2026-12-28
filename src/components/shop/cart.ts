@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from "react";
-import { type Cart, checkCart, countOf, MAX_PACKS, type Slug } from "@/shop";
+import { useMemo, useSyncExternalStore } from "react";
+import { useSite } from "@/components/SiteContext";
+import { type Cart, checkCart, countOf, MAX_PACKS } from "@/shop";
 
 const KEY = "tbc-cart";
 const EMPTY: Cart = {};
@@ -29,9 +30,13 @@ const save = (cart: Cart) => {
 };
 
 /** The cart, kept on this device. Null until the browser has read it. */
-export const useCart = () => useSyncExternalStore<Cart | null>(subscribe, read, () => null);
-export function setPacks(slug: Slug, packs: number) {
-  const { [slug]: before = 0, ...others } = read();
+export function useCart() {
+  const { flavours } = useSite(), stored = useSyncExternalStore<Cart | null>(subscribe, read, () => null);
+  // A flavour that was taken off the site leaves the cart too
+  return useMemo<Cart | null>(() => stored && Object.fromEntries(Object.entries(stored).filter(([slug]) => flavours.some((f) => f.slug === slug))), [stored, flavours]);
+}
+export function setPacks(cart: Cart, slug: string, packs: number) {
+  const { [slug]: before = 0, ...others } = cart;
   const room = MAX_PACKS - countOf(others);
   const n = Math.min(packs, room);
   if (n !== before) save(n > 0 ? { ...others, [slug]: n } : others);

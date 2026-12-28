@@ -1,13 +1,15 @@
 "use client";
 
 import { useRef } from "react";
-import { CONTACT, REELS } from "@/content";
+import { useSite } from "../SiteContext";
+import InstagramReel from "../InstagramReel";
 import Reel from "../Reel";
 import { useScrollProgress } from "../useScrollProgress";
 import styles from "./reels.module.css";
 
 /** The brand's own Instagram clips. On wide screens scrolling pulls the row sideways; on phones it swipes. */
 export default function Reels() {
+  const { contact, reels } = useSite();
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   useScrollProgress(root, "pin", (p) => {
@@ -16,23 +18,25 @@ export default function Reels() {
     el.style.transform = wide ? `translateX(${-p * Math.max(0, el.scrollWidth - innerWidth)}px)` : "";
   });
   return (
-    <section ref={root} id="reels" className={styles.reels}>
+    <section ref={root} id="reels" className={styles.reels} style={{ "--count": reels.length } as React.CSSProperties}>
       <div className={styles.stage}>
         <div ref={track} className={styles.track}>
           <div className={styles.intro}>
             <h2>Seen in the wild</h2>
             <p>Our chips, our people, our phone cameras. Tap a video for sound.</p>
           </div>
-          {REELS.map((r) => (
-            <figure key={r.name} className={styles.card}>
-              <Reel name={r.name} label={r.title} className={styles.reel} />
+          {reels.map((r) => (
+            <figure key={r.link || r.name} className={styles.card}>
+              {r.link
+                ? <InstagramReel link={r.link} label={r.title || "Video on Instagram"} className={styles.reel} />
+                : <Reel name={r.name!} label={r.title} className={styles.reel} />}
               <figcaption>
-                <strong>{r.title}</strong>
+                {r.title && <strong>{r.title}</strong>}
                 {r.text}
               </figcaption>
             </figure>
           ))}
-          <a className={styles.more} href={CONTACT.instagram} target="_blank" rel="noreferrer">See more on Instagram</a>
+          <a className={styles.more} href={contact.instagram} target="_blank" rel="noreferrer">See more on Instagram</a>
         </div>
       </div>
     </section>

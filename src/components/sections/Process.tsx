@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
-import { STEPS } from "@/content";
+import { useSite } from "../SiteContext";
 import Reel from "../Reel";
 import { createFlow, type FlowMap, type Station } from "./processFlow";
 import styles from "./process.module.css";
@@ -25,6 +25,7 @@ function Vessel({ name, photo, w, h, children }: { name: Station; photo: string;
 }
 
 export default function Process() {
+  const { steps, flavours } = useSite();
   const scene = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -100,7 +101,7 @@ export default function Process() {
           ))}
         </Vessel>
         <div className={`${styles.thing} ${styles.pack}`} data-thing="pack">
-          <Image src="/img/pack.webp" alt="" width={836} height={1280} sizes="(max-width: 900px) 36vw, 14vw" />
+          <Image src={flavours[0].image} alt="" width={836} height={1280} sizes="(max-width: 900px) 36vw, 14vw" />
         </div>
         <Vessel name="spiced" photo="tbc-chips" w={900} h={715} />
         <div className={`${styles.thing} ${styles.salt}`} data-thing="salt">
@@ -112,7 +113,7 @@ export default function Process() {
         <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
 
         <ol>
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <li key={s.title} data-thing={`step-${i + 1}`}>
               <span className={styles.number}>{i + 1}</span>
               <h3>{s.title}</h3>

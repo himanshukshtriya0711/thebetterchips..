@@ -1,15 +1,19 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { BUSINESS, FAQS, SAMPLES } from "@/content";
+import { sampleLink } from "@/content";
+import { useSite } from "../SiteContext";
 import styles from "./more.module.css";
 
 export function Chips() {
+  const { label } = useSite();
   return (
     <section id="chips" className={styles.chips}>
-      <Image src="/img/chips.webp" alt="A pile of long golden banana chips on dark marble" fill sizes="100vw" />
+      <Image src={label.image} alt="A pile of long golden banana chips on dark marble" fill sizes="100vw" />
       <div className={styles.chipsText}>
-        <h2>Bananas. Rice bran oil. Rock salt.</h2>
-        <p>That’s the whole ingredient list of Amdavadi Style, short enough to read at a glance.</p>
+        <h2>{label.title}</h2>
+        <p>{label.text}</p>
         <Link className={styles.button} href="/products/amdavadi-style">See what’s inside</Link>
       </div>
     </section>
@@ -17,18 +21,20 @@ export function Chips() {
 }
 
 export function Business() {
+  const site = useSite();
+  const { business } = site;
   return (
     <section id="business" className={styles.business}>
       <div className={styles.businessIntro}>
-        <h2>Snacking at scale</h2>
-        <p>Retail, hypermarkets, distribution, hospitality and gifting. We deliver across India, and order quantities stay flexible for a launch.</p>
-        <p>FSSAI licence, GST details, batch documents, certificate of analysis and the lab nutrition report are available on request.</p>
-        <a className={`${styles.button} ${styles.dark}`} href={SAMPLES}>Request samples</a>
+        <h2>{business.title}</h2>
+        <p>{business.text}</p>
+        {business.note && <p>{business.note}</p>}
+        <a className={`${styles.button} ${styles.dark}`} href={sampleLink(site)}>Request samples</a>
       </div>
       <dl>
-        {BUSINESS.map(([name, text]) => (
-          <div key={name}>
-            <dt>{name}</dt>
+        {business.items.map(({ title, text }) => (
+          <div key={title}>
+            <dt>{title}</dt>
             <dd>{text}</dd>
           </div>
         ))}
@@ -38,11 +44,12 @@ export function Business() {
 }
 
 export function Questions() {
+  const { questions } = useSite();
   return (
     <section id="questions" className={styles.questions}>
-      <h2>Good to know before you crunch</h2>
+      <h2>{questions.title}</h2>
       <div>
-        {FAQS.map(([q, a], i) => (
+        {questions.items.map(({ question: q, answer: a }, i) => (
           <details key={q} name="faq" open={i === 0}>
             <summary>{q}</summary>
             <p>{a}</p>

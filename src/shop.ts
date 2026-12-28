@@ -1,40 +1,41 @@
-import { CONTACT, DELIVERY, FLAVOURS, type Flavour } from "@/content";
+import type { Flavour, Site } from "@/content";
 
 /** Prices and order rules, used by the pages and by the server. The server never trusts an amount sent by the browser. */
 export const MAX_PACKS = 20;
-export type Slug = Flavour["slug"];
 /** Packs of each flavour. */
-export type Cart = Partial<Record<Slug, number>>;
+export type Cart = Partial<Record<string, number>>;
 
 // Until the client gives real prices, `next dev` (or a demo with NEXT_PUBLIC_TRIAL_PRICES=1) uses made-up ones, marked as test prices.
 const trial = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_TRIAL_PRICES === "1";
-export const TRIAL = trial && (DELIVERY === null || FLAVOURS.some((f) => f.price === null));
+export const trialFor = (site: Site) => trial && (site.shop.delivery === null || site.flavours.some((f) => f.price === null));
 export const priceOf = (f: Flavour): number | null => f.price ?? (trial ? 100 : null);
-const FEE: number | null = DELIVERY ?? (trial ? 50 : null);
 
 export const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const packsOf = (n: number) => `${n} ${n === 1 ? "pack" : "packs"}`;
 
-export const linesOf = (cart: Cart) => FLAVOURS.flatMap((flavour) => (cart[flavour.slug] ? [{ flavour, packs: cart[flavour.slug]! }] : []));
-export const countOf = (cart: Cart) => linesOf(cart).reduce((n, l) => n + l.packs, 0);
-export const describe = (cart: Cart) => linesOf(cart).map((l) => `${l.packs} x ${l.flavour.name}`).join(", ");
+export const linesOf = (site: Site, cart: Cart) => site.flavours.flatMap((flavour) => (cart[flavour.slug] ? [{ flavour, packs: cart[flavour.slug]! }] : []));
+export const countOf = (cart: Cart) => Object.values(cart).reduce<number>((n, packs) => n + (packs ?? 0), 0);
+export const describe = (site: Site, cart: Cart) => linesOf(site, cart).map((l) => `${l.packs} x ${l.flavour.name}`).join(", ");
+/** Names of the flavours in the cart that can't be sent right now. */
+export const goneFrom = (site: Site, cart: Cart) => linesOf(site, cart).filter((l) => l.flavour.soldOut).map((l) => l.flavour.name);
 
 /** Null while a price or the delivery charge is missing: nothing can be paid online then. */
-export function billFor(cart: Cart) {
+export function billFor(site: Site, cart: Cart) {
+  const delivery = site.shop.delivery ?? (trial ? 50 : null);
   let items = 0;
-  for (const { flavour, packs } of linesOf(cart)) {
+  for (const { flavour, packs } of linesOf(site, cart)) {
     const price = priceOf(flavour);
     if (price === null) return null;
     items += price * packs;
   }
-  return FEE === null ? null : { items, delivery: FEE, total: items + FEE };
+  return delivery === null ? null : { items, delivery, total: items + delivery };
 }
 
-/** Only known flavours in whole packs, at most MAX_PACKS together. Null if anything is off. */
+/** Whole packs, at most MAX_PACKS together. Null if anything is off. Whether the flavours still exist is for the caller to check. */
 export function checkCart(raw: unknown): Cart | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const entries = Object.entries(raw);
-  if (!entries.every(([slug, n]) => FLAVOURS.some((f) => f.slug === slug) && Number.isInteger(n) && n > 0)) return null;
+  if (!entries.every(([slug, n]) => /^[\w-]{1,60}$/.test(slug) && Number.isInteger(n) && n > 0)) return null;
   const cart = Object.fromEntries(entries) as Cart, count = countOf(cart);
   return count >= 1 && count <= MAX_PACKS ? cart : null;
 }
@@ -69,7 +70,7 @@ export function checkCustomer(raw: unknown): { customer: Customer; errors: Parti
   return { customer, errors };
 }
 
-export function emailOrder(cart: Cart, c?: Partial<Customer>) {
-  const body = `Hello, I would like to order:\n${linesOf(cart).map((l) => `${packsOf(l.packs)} of ${l.flavour.name}`).join("\n")}\n\nName: ${c?.name ?? ""}\nPhone: ${c?.phone ?? ""}\nDelivery address: ${[c?.address, c?.city, c?.state, c?.pin].filter(Boolean).join(", ")}`;
-  return `mailto:${CONTACT.email}?subject=${encodeURIComponent("Order: The Better Chips")}&body=${encodeURIComponent(body)}`;
+export function emailOrder(site: Site, cart: Cart, c?: Partial<Customer>) {
+  const body = `Hello, I would like to order:\n${linesOf(site, cart).map((l) => `${packsOf(l.packs)} of ${l.flavour.name}`).join("\n")}\n\nName: ${c?.name ?? ""}\nPhone: ${c?.phone ?? ""}\nDelivery address: ${[c?.address, c?.city, c?.state, c?.pin].filter(Boolean).join(", ")}`;
+  return `mailto:${site.contact.email}?subject=${encodeURIComponent("Order: The Better Chips")}&body=${encodeURIComponent(body)}`;
 }

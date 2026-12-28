@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useSite } from "@/components/SiteContext";
 import { type Cart, countOf, linesOf } from "@/shop";
 import Burst from "../Burst";
 import Logo from "../Logo";
@@ -8,7 +9,7 @@ const ROOM = 5;
 
 /** The carton being packed: packs drop in as they are added, and every flavour in the cart shows. */
 export default function Carton({ cart, seal }: { cart: Cart; seal?: string }) {
-  const packs = countOf(cart), lines = linesOf(cart).map((l) => ({ ...l, shown: 1 }));
+  const site = useSite(), packs = countOf(cart), lines = linesOf(site, cart).map((l) => ({ ...l, shown: 1 }));
   for (let left = Math.min(ROOM, packs) - lines.length; left > 0; left--) {
     // The flavour that is most under-represented gets the next place
     lines.filter((l) => l.shown < l.packs).sort((a, b) => b.packs / b.shown - a.packs / a.shown)[0].shown++;

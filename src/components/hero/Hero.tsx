@@ -6,12 +6,14 @@ import gsap from "gsap";
 import Lenis from "lenis";
 import Burst from "../Burst";
 import Preloader from "../Preloader";
+import { useSite } from "../SiteContext";
 import Packs from "./PackTurn";
 import { createPhotoScene, type PhotoScene } from "./photoScene";
 import { END, OUTRO_AT, ramp, smooth, TIMING } from "./timing";
 import styles from "./hero.module.css";
 
 export default function Hero() {
+  const { hero, flavours } = useSite(), pack = flavours[0].image;
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -76,7 +78,7 @@ export default function Hero() {
     (async () => {
       try {
         const [made] = await Promise.all([
-          createPhotoScene(canvas.current!, (done) => { if (!dead) setLoaded(0.1 + done * 0.8); }),
+          createPhotoScene(canvas.current!, pack, (done) => { if (!dead) setLoaded(0.1 + done * 0.8); }),
           document.fonts.ready,
         ]);
         if (dead) return;
@@ -102,7 +104,7 @@ export default function Hero() {
       gsap.ticker.remove(tick);
       lenis?.destroy();
     };
-  }, []);
+  }, [pack]);
 
   return (
     <>
@@ -114,8 +116,8 @@ export default function Hero() {
 
           <div ref={intro} className={styles.intro}>
             <div>
-              <h1>Snack the better way</h1>
-              <p>Real ingredients, no palm oil. Scroll to start chopping.</p>
+              <h1>{hero.title}</h1>
+              <p>{hero.text}</p>
             </div>
             <Packs />
           </div>
@@ -123,8 +125,8 @@ export default function Hero() {
           <div ref={outro} className={styles.outro}>
             <Burst className={styles.burst} />
             <div className={styles.say}>
-              <h2>No palm oil. <br />No compromises.</h2>
-              <p>Long banana chips, cut lengthwise in the Amdavadi farsaan tradition and fried in 100% rice bran oil.</p>
+              <h2>{hero.endTitle}</h2>
+              <p>{hero.endText}</p>
               <Link href="/products">Choose your flavour</Link>
             </div>
           </div>

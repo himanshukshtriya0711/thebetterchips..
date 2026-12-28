@@ -1,4 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { markPaid } from "@/server/orders";
+import { signedBy } from "@/server/razorpay";
 
 /** Only Razorpay and this server know the secret, so a matching signature proves the payment belongs to the order. */
 export async function POST(request: Request) {
@@ -7,8 +8,8 @@ export async function POST(request: Request) {
   const secret = process.env.RAZORPAY_KEY_SECRET;
   if (!secret) return Response.json({ paid: false }, { status: 503 });
   if (![order, payment, signature].every((v) => typeof v === "string" && v)) return Response.json({ paid: false }, { status: 400 });
-  const expected = Buffer.from(createHmac("sha256", secret).update(`${order}|${payment}`).digest("hex"));
-  const given = Buffer.from(signature);
-  const paid = given.length === expected.length && timingSafeEqual(given, expected);
-  return Response.json({ paid }, { status: paid ? 200 : 400 });
+  if (!signedBy(secret, `${order}|${payment}`, signature)) return Response.json({ paid: false }, { status: 400 });
+  // The payment is real even if saving fails here. The webhook, or "Check with Razorpay" in the admin panel, saves it later.
+  await markPaid(order, payment).catch((error) => console.error("Could not save the payment.", order, payment, error));
+  return Response.json({ paid: true });
 }

@@ -81,9 +81,9 @@ const PLACES = {
 /** The TBC bowl, as fractions of its width: height, middle of the rim, and how far poses reach front to back. */
 const BOWL = { ratio: 676 / 1370, rim: 0.162, depth: 0.74 };
 
-function load(name: string) {
+function load(name: string, pack: string) {
   const img = new Image();
-  img.src = name === "pack" ? "/img/pack.webp" : `/img/${name.startsWith("tbc-") ? "real" : "fruit"}/${name}.webp`;
+  img.src = name === "pack" ? pack : `/img/${name.startsWith("tbc-") ? "real" : "fruit"}/${name}.webp`;
   // Bitmaps stay decoded, so the first chop does not stutter
   return img.decode().then(() => createImageBitmap(img)).then((bitmap) => [name, bitmap] as const);
 }
@@ -120,12 +120,12 @@ function cutSlice(img: ImageBitmap, [a, b]: readonly [number, number], flesh: st
 /** Slices turn around their own middle, not the middle of the photo they came from. */
 const pivot = (p: Piece) => (p.slice ? (p.slice[0] + p.slice[1]) / 2 - 0.5 : 0);
 
-export async function createPhotoScene(canvas: HTMLCanvasElement, onProgress: (p: number) => void) {
+export async function createPhotoScene(canvas: HTMLCanvasElement, pack: string, onProgress: (p: number) => void) {
   const g = canvas.getContext("2d")!;
   const names = [...new Set(CHOP.flatMap((i) => [i.photo, ...i.pieces.map((p) => p.photo)])), "tbc-bowl", "tbc-bowl-front", "pack"];
   let done = 0;
   const photos = Object.fromEntries(
-    await Promise.all(names.map((n) => load(n).then((r) => { onProgress(++done / names.length); return r; }))),
+    await Promise.all(names.map((n) => load(n, pack).then((r) => { onProgress(++done / names.length); return r; }))),
   ) as Record<string, ImageBitmap>;
   const sprites = new Map<Piece, Sprite>();
   for (const i of CHOP) for (const p of i.pieces) sprites.set(p, p.slice ? await cutSlice(photos[p.photo], p.slice, i.juice) : photos[p.photo]);

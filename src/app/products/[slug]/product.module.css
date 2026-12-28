@@ -1,6 +1,8 @@
 .top { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 4vw, 70px); align-items: center; min-height: 100svh; padding: 110px var(--gutter) 60px; background: #f08a12; color: var(--black); overflow: clip; }
 .peri { background: #a81a08; color: var(--cream); }
 .rajwadi { background: #0f5a43; color: var(--cream); }
+.plum { background: #5a1746; color: var(--cream); }
+.ocean { background: #173a6b; color: var(--cream); }
 .show { width: min(100%, 86svh); margin-inline: auto; }
 .early { margin-top: 0.6rem; text-align: center; }
 .text { max-width: 36rem; font-size: 1.2rem; line-height: 1.5; }

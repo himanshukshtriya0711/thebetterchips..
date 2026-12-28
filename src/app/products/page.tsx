@@ -1,25 +1,22 @@
-import type { Metadata } from "next";
-import { FLAVOURS, OFFERS } from "@/content";
 import Footer from "@/components/Footer";
 import { CardList } from "@/components/sections/Products";
 import styles from "@/components/sections/products.module.css";
 import SiteHeader from "@/components/SiteHeader";
+import { getSite, seoFor } from "@/server/site";
 
-export const metadata: Metadata = {
-  title: "Products: The Better Chips",
-  description: "Long-cut banana chips in three flavours: Amdavadi Style, Punjabi Peri Pauna and Rajwadi Tadka. Fried in 100% rice bran oil.",
-};
+export const generateMetadata = () => seoFor("/products");
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const site = await getSite();
   return (
     <>
       <SiteHeader home="/" />
       <main className={`${styles.products} ${styles.page}`}>
         <h1>Our products</h1>
-        <p className={styles.lead}>Three flavours, the same long cut, always fried in rice bran oil.</p>
-        <CardList items={FLAVOURS} />
+        <p className={styles.lead}>{site.products.lead}</p>
+        <CardList items={site.flavours} />
         <h2>For offices, stores and gifting</h2>
-        <CardList items={OFFERS} />
+        <CardList items={site.offers} />
       </main>
       <Footer home="/" />
     </>

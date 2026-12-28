@@ -20,12 +20,15 @@
   padding: 104px var(--gutter) 24px;
   color: var(--black);
 }
-/* Three packs in a row, the first flavour in front */
-.trio { --h: min(68svh, 28.5vw); position: relative; justify-self: center; width: calc(var(--h) * 1.69); height: var(--h); margin-bottom: 34px; }
-.trio .turn { position: absolute; z-index: 1; bottom: 0; left: 50%; height: calc(var(--h) * (1 - 0.13 * max(var(--place), var(--place) * -1))); transform: translateX(calc(-50% + var(--h) * 0.56 * var(--place))); transition: transform 0.9s cubic-bezier(0.2, 1.2, 0.35, 1) 0.1s; }
-.trio .turn:nth-child(2) { z-index: 2; }
-.trio .turn[data-front="true"] { z-index: 3; }
+/* One to five packs in a row, the first flavour in front. --wide: how wide the row is, in pack heights */
+.trio { --h: min(68svh, 48.2vw / var(--wide)); position: relative; justify-self: center; width: calc(var(--h) * var(--wide)); height: var(--h); margin-bottom: 34px; }
+.trio .turn { position: absolute; z-index: var(--layer); bottom: 0; left: 50%; height: calc(var(--h) * (1 - 0.11 * max(var(--place), var(--place) * -1))); transform: translateX(calc(-50% + var(--h) * 0.56 * var(--place))); transition: transform 0.9s cubic-bezier(0.2, 1.2, 0.35, 1) 0.1s; }
+.trio .turn[data-front="true"] { z-index: 11; }
 .trio[data-out="false"] .turn { transform: translateX(-50%); }
+/* A strip of tape across the pack */
+.gone { position: absolute; z-index: 1; top: 47%; left: -6%; width: 112%; padding: 0.5em 0 0.42em; background: var(--black); color: var(--cream); font: 400 calc(var(--h) * 0.062)/1 var(--font-display); text-align: center; rotate: -9deg; box-shadow: 0 0.25em 0.7em rgb(60 25 0 / 0.45); pointer-events: none; transition: opacity 0.2s; }
+.turn[data-front="true"] .gone { opacity: 0.25; }
+.turn[data-out-of-stock] :is(img, canvas) { filter: saturate(0.35) brightness(0.92); }
 .turn a { position: absolute; top: calc(100% + 24px); left: 50%; width: max-content; max-width: 100%; translate: -50% 0; font-weight: 600; font-size: clamp(0.95rem, 1.15vw, 1.2rem); line-height: 1.15; text-align: center; text-decoration: none; }
 .turn a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .turn a:focus-visible { outline-color: var(--black); }
@@ -85,7 +88,7 @@
 .big span:last-child { right: 3.5vw; text-align: right; transform: translateX(calc((1 - var(--say)) * -6vw)); }
 
 .say { position: absolute; left: var(--gutter); top: 54%; width: 46vw; opacity: var(--say); transform: translate(calc((1 - var(--say)) * -8vw), -50%); }
-.say h2 { font-size: min(6.1vw, 17svh); line-height: 0.95; white-space: nowrap; }
+.say h2 { font-size: min(6.1vw, 17svh); line-height: 0.95; white-space: pre; }
 .say p { margin-top: 1.5rem; max-width: 24em; font-size: clamp(1.15rem, 1.6vw, 1.6rem); font-weight: 600; line-height: 1.4; }
 .say a { display: inline-block; margin-top: 1.7rem; padding: 0.75em 1.5em; border-radius: 99px; background: var(--black); color: var(--yellow); font-size: clamp(1.1rem, 1.3vw, 1.35rem); font-weight: 600; text-decoration: none; }
 .say a:hover { color: var(--cream); }
@@ -101,8 +104,8 @@
   .intro { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-top: 112px; }
   .intro h1 { font-size: min(18.5vw, 13svh); }
   .intro p { margin-top: 1rem; }
-  .trio { --h: min(46svh, 53vw); align-self: center; }
-  .turn a { max-width: 26vw; }
+  .trio { --h: min(46svh, 89.5vw / var(--wide)); align-self: center; }
+  .turn a { max-width: calc(var(--h) * 0.53); }
   .big.big span { left: 0; right: 0; width: 100%; text-align: center; font-size: 11.4vw; top: 13svh; transform: none; }
   .big.big span:last-child { top: calc(13svh + 1em); }
 }

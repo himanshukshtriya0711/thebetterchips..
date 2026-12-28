@@ -34,6 +34,8 @@
 .amdavadi .scene { background: radial-gradient(circle at 50% 42%, #ffb531, #ef7d0c 78%); }
 .peri .scene { background: radial-gradient(circle at 50% 42%, #ee4b2b, #a81a08 78%); }
 .rajwadi .scene { background: radial-gradient(circle at 50% 42%, #2f9a66, #0f5a43 78%); }
+.plum .scene { background: radial-gradient(circle at 50% 42%, #a8407f, #5a1746 78%); }
+.ocean .scene { background: radial-gradient(circle at 50% 42%, #3f7fc4, #173a6b 78%); }
 .sample .scene { background: radial-gradient(circle at 50% 40%, #4a3524, var(--black) 78%); }
 .bulk .scene { background: radial-gradient(circle at 50% 30%, #ffe08a, #f4a91c 80%); }
 .scene img { position: absolute; height: auto; transition: transform 0.7s cubic-bezier(0.2, 1.35, 0.4, 1); }
@@ -117,7 +119,12 @@
 .showcase .pouch { top: 9cqw; left: 28cqw; width: 44cqw; }
 .showcase .sun { width: 86cqw; }
 
+.list:is([data-count="1"], [data-count="2"], [data-count="4"]) { grid-template-columns: repeat(2, 1fr); max-width: 880px; }
+.list[data-count="1"] { grid-template-columns: 1fr; max-width: 440px; }
+
 @media (max-width: 900px) {
+  .deck.deck[data-count] { grid-template-columns: none; max-width: none; }
+  .grid.grid[data-count] { grid-template-columns: minmax(0, 1fr); max-width: 460px; }
   .deck { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(86vw, 380px); gap: 14px; margin-inline: calc(var(--gutter) * -1); padding: 10px var(--gutter) 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
   .deck .slot { scroll-snap-align: start; }
   .deck[data-dealt="false"] .slot { transform: translateX(40vw) rotate(6deg); }
