@@ -21,25 +21,63 @@
 
 .face { position: relative; height: 100%; padding: clamp(100px, 15svh, 160px) var(--gutter) 0; background: var(--yellow); color: var(--black); overflow: hidden; }
 .panel:nth-child(1) .face { background: #0f5a43; color: var(--cream); }
-.panel:nth-child(2) .face { background: var(--black); color: var(--cream); }
+.panel:nth-child(2) .face { background: var(--cream); }
 .panel:nth-child(3) .face { background: #5c1a0b; color: var(--cream); }
 .panel:nth-child(4) .face { background: var(--yellow); }
 .face h2 { position: relative; z-index: 1; font-size: min(13.5vw, 25svh); line-height: 0.86; max-width: 6em; }
 .face p { position: relative; z-index: 1; margin-top: 1.4rem; max-width: 24em; font-size: clamp(1.15rem, 1.7vw, 1.6rem); font-weight: 600; line-height: 1.4; }
+/* More to read: the first line stays large, the rest is smaller and keeps clear of the photo */
+.face[data-long] p { max-width: min(24em, 38vw); font-size: clamp(1rem, min(1.7vw, 3.1svh), 1.6rem); }
+.face[data-long] p + p { margin-top: 0.9rem; max-width: 37vw; font-size: clamp(0.95rem, min(1.25vw, 2.4svh), 1.3rem); font-weight: 400; line-height: 1.45; }
+.face[data-long] p[data-closing] { font-weight: 600; }
+.face[data-long="most"] h2 { font-size: min(10vw, 18svh); }
+.face[data-long="most"] p, .face[data-long="most"] p + p { margin-top: 0.75em; max-width: 47vw; font-size: clamp(0.95rem, min(1.3vw, 2.5svh), 1.35rem); line-height: 1.4; }
+.face[data-long="most"] p:first-of-type { margin-top: 1.2em; }
 .face img { position: absolute; height: auto; }
 .banana { right: 3vw; bottom: 9svh; width: min(56vw, 104svh); rotate: -6deg; }
-.spinach { right: 2vw; bottom: 7svh; width: min(60vw, 112svh); rotate: -7deg; }
 .pile { right: 0; bottom: 5svh; width: min(70vw, 118svh); }
+/* The back of a pack under a magnifying glass. --x and --y: what the glass looks at, across and down the pack */
+.back { position: absolute; right: 8vw; bottom: -6svh; width: min(31vw, 57svh); rotate: 4deg; container-type: inline-size; filter: drop-shadow(-1.2vw 1.4vw 1.6vw rgb(60 25 0 / 0.35)); }
+.face .back img { position: static; display: block; width: 100%; }
+.glass { --size: 56cqw; --zoom: 1.5; position: absolute; left: calc(var(--x, 0.265) * 100cqw - var(--size) / 2); top: calc(var(--y, 0.365) * 153.1cqw - var(--size) / 2); width: var(--size); height: var(--size); pointer-events: none; transition: left 0.18s ease-out, top 0.18s ease-out; }
+.glass::before { content: ""; position: absolute; left: 82%; top: 80%; width: 46%; height: 11%; border-radius: 99px; background: var(--black); rotate: 45deg; transform-origin: 0 50%; }
+.glass i { position: absolute; inset: 0; border: 2.6cqw solid var(--black); border-radius: 50%; background: var(--cream) no-repeat; background-origin: border-box; background-size: calc(100cqw * var(--zoom)) auto; background-position: calc(var(--size) / 2 - var(--x, 0.265) * 100cqw * var(--zoom)) calc(var(--size) / 2 - var(--y, 0.365) * 153.1cqw * var(--zoom)); box-shadow: inset 0 0 5cqw rgb(60 25 0 / 0.3), 0 0 0 0.9cqw var(--yellow); transition: background-position 0.18s ease-out; }
+.face[data-title] h2 { max-width: 7.6em; font-size: min(6.9vw, 13svh); line-height: 0.95; }
+.face[data-title] p { max-width: 43vw; }
+/* The packs stand in a kadhai full of chips, and rise out of it as the panel before is cut open (--in) */
+.kadhai { position: absolute; right: 3vw; bottom: 4svh; width: min(47vw, 100svh); aspect-ratio: 1080 / 830; }
+.face .kadhai > img { left: 0; bottom: 0; width: 100%; }
+.packs { position: absolute; inset: -10% 0 19%; clip-path: inset(-20% -20% 0); }
+.face .packs img { left: 31%; bottom: 2%; width: 38%; z-index: 1; translate: 0 calc((1 - var(--in, 1)) * 45%); }
+.face .packs img:nth-child(2) { left: 12.5%; bottom: 0; width: 33%; rotate: -17deg; transform-origin: 50% 100%; z-index: 0; }
+.face .packs img:nth-child(3) { left: 54.5%; bottom: 0; width: 33%; rotate: 17deg; transform-origin: 50% 100%; z-index: 0; }
+.face[data-long] .banana { width: min(53vw, 98svh); }
 .pack { right: 4.5vw; bottom: -5svh; width: min(26vw, 44svh); rotate: 5deg; }
 
 @media (max-width: 900px) {
   .face h2 { font-size: 19vw; }
+  .face[data-long] p { margin-top: 1rem; max-width: none; font-size: clamp(1rem, 2.2svh, 1.3rem); line-height: 1.32; }
+  .face[data-long] p + p { margin-top: 0.6rem; max-width: none; font-size: clamp(0.9rem, 1.95svh, 1.15rem); line-height: 1.38; }
+  .face[data-long] .banana { width: min(88vw, 38svh); right: 6vw; bottom: 4svh; }
+  .face[data-long="most"] { padding-top: clamp(96px, 13svh, 130px); }
+  .face[data-long="most"] h2 { font-size: min(17vw, 11svh); }
+  .face[data-long="most"] p, .face[data-long="most"] p + p { margin-top: 0.55em; max-width: none; font-size: clamp(0.875rem, 1.75svh, 1.25rem); line-height: 1.36; }
+  .face[data-long="most"] p:first-of-type { margin-top: 0.9em; }
+  .back { position: relative; right: 0; bottom: 0; width: min(64vw, 48svh); margin: 20px auto 0; }
+  .face[data-title] h2 { max-width: none; font-size: min(12.4vw, 9svh); }
+  .face[data-title] p { max-width: none; }
+  .kadhai { right: 4vw; bottom: 2svh; width: min(92vw, 50svh); }
   .pile { width: 100vw; right: -4vw; bottom: 8svh; }
   .banana { width: 92vw; right: 4vw; bottom: 14svh; }
-  .spinach { width: 104vw; right: -10vw; bottom: 12svh; }
   .pack { width: min(64vw, 34svh); right: 10vw; }
 }
+@media (max-width: 900px) and (max-height: 720px) {
+  .face[data-title] { padding-top: 92px; }
+  .face[data-title] p, .face[data-title] p + p { font-size: 0.875rem; }
+  .kadhai { bottom: -7svh; width: min(84vw, 42svh); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .glass, .glass i { transition: none; }
   .beliefs, .stage { height: auto; position: static; }
   .panel { position: relative; visibility: visible !important; height: 100svh; }
   .panel[data-cut] .top { clip-path: none; transform: none; }

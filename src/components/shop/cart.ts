@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useSite } from "@/components/SiteContext";
 import { type Cart, checkCart, countOf, MAX_PACKS } from "@/shop";
+import { playRustle } from "./rustle";
 
 const KEY = "tbc-cart";
 const EMPTY: Cart = {};
@@ -35,10 +36,12 @@ export function useCart() {
   // A flavour that was taken off the site leaves the cart too
   return useMemo<Cart | null>(() => stored && Object.fromEntries(Object.entries(stored).filter(([slug]) => flavours.some((f) => f.slug === slug))), [stored, flavours]);
 }
+/** Call from a click. Adding a pack rustles. */
 export function setPacks(cart: Cart, slug: string, packs: number) {
   const { [slug]: before = 0, ...others } = cart;
   const room = MAX_PACKS - countOf(others);
   const n = Math.min(packs, room);
+  if (n > before) playRustle();
   if (n !== before) save(n > 0 ? { ...others, [slug]: n } : others);
 }
 export const clearCart = () => save({});

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { sampleLink } from "@/content";
+import { bulkLink } from "@/content";
 import { useSite } from "../SiteContext";
 import styles from "./more.module.css";
 
@@ -29,7 +29,7 @@ export function Business() {
         <h2>{business.title}</h2>
         <p>{business.text}</p>
         {business.note && <p>{business.note}</p>}
-        <a className={`${styles.button} ${styles.dark}`} href={sampleLink(site)}>Request samples</a>
+        <a className={`${styles.button} ${styles.dark}`} href={bulkLink(site)}>{site.bulk.action}</a>
       </div>
       <dl>
         {business.items.map(({ title, text }) => (

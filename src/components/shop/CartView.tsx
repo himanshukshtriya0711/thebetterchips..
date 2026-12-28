@@ -1,54 +1,65 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { useSite } from "@/components/SiteContext";
-import { offerLink } from "@/content";
-import { billFor, countOf, emailOrder, goneFrom, linesOf, MAX_PACKS } from "@/shop";
+import { bulkLink } from "@/content";
+import { billFor, countOf, emailOrder, goneFrom, MAX_PACKS, orderText, packsOf, priceOf, rupees, sendOrder } from "@/shop";
 import Bill from "./Bill";
-import Carton from "./Carton";
 import Counter from "./Counter";
+import PackRow from "./PackRow";
 import { setPacks, useCart } from "./cart";
 import styles from "./shop.module.css";
 
 export default function CartView() {
-  const site = useSite();
-  const stored = useCart();
-  const cart = stored ?? {}, count = countOf(cart), empty = stored !== null && count === 0;
-  const gone = goneFrom(site, cart);
+  const site = useSite(), stored = useCart();
+  const cart = stored ?? {}, count = countOf(cart), full = count >= MAX_PACKS;
+  const bill = billFor(site, cart), gone = goneFrom(site, cart);
+  const [copied, setCopied] = useState("");
+  const text = orderText(site, cart), send = sendOrder(site, cart), { whatsapp, email } = site.contact;
+  const copy = () => navigator.clipboard.writeText(text).then(() => setCopied(text), () => setCopied("failed"));
+
   return (
     <main className={styles.page}>
-      <h1>{empty ? "Your cart is empty" : "Your cart"}</h1>
-      <div className={styles.columns} data-ready={stored !== null}>
-        <Carton cart={cart} />
-        {empty ? (
-          <div className={styles.empty}>
-            <p>This carton has room for a few flavours.</p>
-            <Link className={styles.go} href="/products">Choose your chips</Link>
-          </div>
-        ) : (
-          <section className={styles.paper} aria-label="Order summary">
-            <ul className={styles.items}>
-              {linesOf(site, cart).map(({ flavour, packs }) => (
+      <div className={`${styles.columns} ${styles.build}`} data-ready={stored !== null}>
+        <div>
+          <h1>Build your box</h1>
+          <p className={styles.lead}>Mix the flavours how you like, up to {MAX_PACKS} packs.</p>
+          <ul className={styles.mix}>
+            {site.flavours.map((flavour) => {
+              const packs = cart[flavour.slug] ?? 0, price = priceOf(flavour);
+              return (
                 <li key={flavour.slug}>
-                  <Image src={flavour.image} alt="" width={836} height={1280} sizes="60px" />
                   <div>
                     <h2><Link href={`/products/${flavour.slug}`}>{flavour.name}</Link></h2>
-                    <button type="button" className={styles.remove} aria-label={`Remove ${flavour.name}`} onClick={() => setPacks(cart, flavour.slug, 0)}>Remove</button>
+                    {(flavour.soldOut || price !== null) && <p>{flavour.soldOut ? "Out of stock" : `${rupees(price!)} a pack`}</p>}
                   </div>
-                  <Counter packs={packs} name={flavour.name} full={count >= MAX_PACKS || flavour.soldOut} onChange={(n) => setPacks(cart, flavour.slug, n)} />
+                  <Counter packs={packs} name={flavour.name} full={full || flavour.soldOut} onChange={(n) => setPacks(cart, flavour.slug, n)} />
                 </li>
-              ))}
-            </ul>
-            {count >= MAX_PACKS && <p className={styles.note}>Need more than {MAX_PACKS} packs? <a href={offerLink(site, "bulk")}>Ask for the rate card</a>.</p>}
-            <Bill cart={cart} />
-            {gone.length > 0 && <p className={styles.problem}>{gone.join(" and ")} out of stock. Remove it to order the rest.</p>}
-            {gone.length > 0 ? null : billFor(site, cart)
-              ? <Link className={styles.go} href="/checkout">Go to checkout</Link>
-              : <a className={styles.go} href={emailOrder(site, cart)}>Order by email</a>}
-            <p className={styles.note}><Link href="/products">Add another flavour</Link></p>
-          </section>
-        )}
+              );
+            })}
+          </ul>
+          <p className={styles.sum} aria-live="polite">{count ? `${packsOf(count)}, ${(count * site.pack.grams).toLocaleString("en-IN")} g of long chips.` : "Your box is empty. Press + to put a pack in."}</p>
+          {full && <p className={styles.note}>Need more than {MAX_PACKS} packs? <a href={bulkLink(site)}>Ask for the rate card</a>.</p>}
+          {gone.length > 0 && <p className={styles.problem}>{gone.join(" and ")} out of stock. Take it out to order the rest.</p>}
+          {count > 0 && gone.length === 0 && (bill && !whatsapp ? (
+            <>
+              <Bill cart={cart} />
+              <Link className={styles.go} href="/checkout">Go to checkout</Link>
+            </>
+          ) : (
+            <>
+              {bill ? <Bill cart={cart} /> : <p className={styles.note}>We’ll reply with the price and delivery charge.</p>}
+              <div className={styles.send}>
+                <a className={styles.go} {...send}>{whatsapp ? "Order on WhatsApp" : "Order by email"}</a>
+                <button type="button" className={styles.go} onClick={copy}>{copied === text ? "Copied" : "Copy the message"}</button>
+              </div>
+              <p className={styles.note} role="alert">{copied === "failed" && "Your browser didn’t allow copying. Use the other button instead."}</p>
+              <p className={styles.note}>{whatsapp ? <>Goes to {whatsapp}. Not on WhatsApp? <a href={emailOrder(site, cart)}>Order by email</a>.</> : `Goes to ${email}`}</p>
+            </>
+          ))}
+        </div>
+        <PackRow cart={cart} />
       </div>
     </main>
   );

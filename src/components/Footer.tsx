@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { CREDITS, LINKS } from "@/content";
+import { whatsappLink } from "@/shop";
 import styles from "./footer.module.css";
 import Logo from "./Logo";
 import { useSite } from "./SiteContext";
@@ -54,6 +55,7 @@ export default function Footer({ home = "" }: { home?: string }) {
         <address>
           <a href={`mailto:${contact.email}`}>{contact.email}</a>
           {contact.phones.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>{p}</a>)}
+          {contact.whatsapp && <a href={whatsappLink(contact.whatsapp)} target="_blank" rel="noreferrer">WhatsApp</a>}
           <a href={contact.instagram} target="_blank" rel="noreferrer">Instagram</a>
         </address>
         <nav aria-label="Footer">{LINKS.map(([l, h]) => h.startsWith("/") ? <Link key={h} href={h}>{l}</Link> : <a key={h} href={home + h}>{l}</a>)}</nav>

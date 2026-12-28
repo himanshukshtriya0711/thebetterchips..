@@ -36,7 +36,6 @@
 .rajwadi .scene { background: radial-gradient(circle at 50% 42%, #2f9a66, #0f5a43 78%); }
 .plum .scene { background: radial-gradient(circle at 50% 42%, #a8407f, #5a1746 78%); }
 .ocean .scene { background: radial-gradient(circle at 50% 42%, #3f7fc4, #173a6b 78%); }
-.sample .scene { background: radial-gradient(circle at 50% 40%, #4a3524, var(--black) 78%); }
 .bulk .scene { background: radial-gradient(circle at 50% 30%, #ffe08a, #f4a91c 80%); }
 .scene img { position: absolute; height: auto; transition: transform 0.7s cubic-bezier(0.2, 1.35, 0.4, 1); }
 
@@ -45,7 +44,6 @@
 
 .sun { position: absolute; left: 50%; top: 50%; width: 92cqw; color: var(--yellow); translate: -50% -50%; transform: scale(calc(0.86 + var(--on) * 0.14)) rotate(calc(var(--on) * 26deg)); transition: transform 0.9s cubic-bezier(0.2, 1, 0.3, 1); }
 .peri .sun { color: var(--chip); }
-.sample .sun { width: 78cqw; top: 46%; color: var(--chip); }
 
 .pouch { left: 31cqw; top: 7cqw; width: 38cqw; filter: drop-shadow(0 2.4cqw 2cqw rgb(70 30 0 / 0.45)); transform: perspective(900px) translate3d(calc(var(--mx) * 3cqw), calc(var(--on) * -3cqw + var(--my) * 2cqw), 0) rotate(calc(5deg - var(--on) * 9deg)) rotateY(calc(var(--mx) * 34deg)) rotateX(calc(var(--my) * -18deg)) scale(calc(1 + var(--on) * 0.07)); }
 
@@ -57,10 +55,6 @@
 .d { --x: -4cqw; --y: 4cqw; --r: -12deg; --spin: -46deg; --deep: 9cqw; left: 12cqw; top: 58cqw; width: 27cqw; }
 .e { --x: 5cqw; --y: 3cqw; --r: 160deg; --spin: 60deg; --deep: 9cqw; left: 63cqw; top: 60cqw; width: 30cqw; }
 
-.bowl { left: 16cqw; top: 19cqw; width: 68cqw; filter: drop-shadow(0 2.5cqw 2.4cqw rgb(0 0 0 / 0.6)); transform: translate(calc(var(--mx) * 3cqw), calc(var(--on) * 2cqw)) rotate(calc(var(--on) * -4deg)); }
-.f { --x: -9cqw; --y: -22cqw; --r: -20deg; --spin: -200deg; left: 25cqw; top: 29cqw; }
-.g { --x: 1cqw; --y: -25cqw; --r: 30deg; --spin: 160deg; left: 40cqw; top: 29cqw; width: 22cqw; }
-.h { --x: 11cqw; --y: -19cqw; --r: 170deg; --spin: 220deg; left: 51cqw; top: 30cqw; }
 
 /* Packs waiting in a carton */
 .row img { left: calc(var(--n) * 14.5cqw + 6cqw); top: 15cqw; width: 31cqw; filter: drop-shadow(-0.8cqw 0.6cqw 0.8cqw rgb(60 25 0 / 0.4)); transform: translateY(calc(var(--on) * var(--up))) rotate(calc(var(--on) * (var(--n) - 2) * 4deg)); transition-delay: calc(var(--n) * 0.05s); }

@@ -17,19 +17,6 @@ interface Ingredient { photo: string; size: number; turn: number; juice: string;
 
 const CHOP: Ingredient[] = [
   {
-    photo: "banana", size: 1, turn: -0.12, juice: "#fff0b8",
-    pieces: [
-      { photo: "round-0", out: [-0.27, 0.07, -0.5, 0.2], bowl: [-0.2, -0.02, 0.2, 0.22] },
-      { photo: "round-1", out: [-0.06, -0.02, 0.3, 0.2], bowl: [0.1, -0.05, -0.3, 0.22] },
-      { photo: "round-0", out: [0.16, -0.05, 0.9, 0.18], bowl: [0.27, 0, 0.6, 0.2] },
-      { photo: "banana", slice: [0, 0.24], out: [-0.11, 0.05, -0.16, 1], bowl: [-0.16, 0.08, -0.5, 0.62] },
-      { photo: "banana", slice: [0.24, 0.46], out: [-0.035, -0.03, -0.05, 1], bowl: [-0.02, 0.1, 0.5, 0.62] },
-      { photo: "banana", slice: [0.46, 0.7], out: [0.04, 0.02, 0.05, 1], bowl: [0.12, 0.12, -0.4, 0.62] },
-      { photo: "banana", slice: [0.7, 1], out: [0.12, -0.05, 0.16, 1], bowl: [0.03, 0.05, 0.7, 0.62] },
-      { photo: "round-1", out: [0.02, 0.18, -0.2, 0.17], bowl: [-0.04, 0.1, 0.1, 0.2] },
-    ],
-  },
-  {
     photo: "beet", size: 1.02, turn: 0.05, juice: "#d3206c",
     pieces: [
       { photo: "beet", slice: [0.3, 1], out: [0.13, -0.1, 0.2, 1] },
@@ -70,12 +57,25 @@ const CHOP: Ingredient[] = [
       { photo: "guava-half", slice: [0.5, 1], out: [0.62, 0.1, 0.45, 0.92], bowl: [0.12, -0.06, 0.4, 0.29] },
     ],
   },
+  // Last in the list, so the long slices land on top of everything else
+  {
+    photo: "banana", size: 1, turn: -0.12, juice: "#fff0b8",
+    pieces: [
+      { photo: "banana", slice: [0, 0.24], out: [-0.11, 0.05, -0.16, 1], bowl: [-0.3, 0.03, -0.5, 0.62] },
+      { photo: "banana", slice: [0.24, 0.46], out: [-0.035, -0.03, -0.05, 1], bowl: [0.33, 0.02, 0.5, 0.62] },
+      { photo: "banana", slice: [0.46, 0.7], out: [0.04, 0.02, 0.05, 1], bowl: [-0.02, 0.1, -0.4, 0.62] },
+      { photo: "banana", slice: [0.7, 1], out: [0.12, -0.05, 0.16, 1], bowl: [0.2, 0.08, 0.7, 0.62] },
+      { photo: "banana-long", out: [-0.1, -0.2, -0.3, 0.72], bowl: [-0.15, -0.09, -0.2, 0.5] },
+      { photo: "banana-long", out: [0.12, 0.21, 0.35, 0.72], bowl: [0.17, -0.08, 0.3, 0.5] },
+      { photo: "banana-long", out: [0, 0.02, 0.02, 0.78], bowl: [0.03, 0.02, 0, 0.52] },
+    ],
+  },
 ];
 
 /** Where each ingredient of CHOP hangs before the cut, as fractions of the screen. */
 const PLACES = {
-  wide: [[0.13, 0.41], [0.31, 0.32], [0.88, 0.43], [0.7, 0.33], [0.5, 0.28]],
-  tall: [[0.29, 0.335], [0.75, 0.325], [0.24, 0.52], [0.78, 0.54], [0.49, 0.455]],
+  wide: [[0.31, 0.32], [0.88, 0.43], [0.7, 0.33], [0.5, 0.28], [0.13, 0.41]],
+  tall: [[0.75, 0.325], [0.24, 0.52], [0.78, 0.54], [0.49, 0.455], [0.29, 0.335]],
 } as const;
 
 /** The TBC bowl, as fractions of its width: height, middle of the rim, and how far poses reach front to back. */
@@ -256,7 +256,7 @@ export async function createPhotoScene(canvas: HTMLCanvasElement, pack: string, 
         }
         if (piece.bowl && f > 0.85) {
           // A soft contact shadow, so pieces sit on each other instead of floating
-          const r = w * (piece.slice ? piece.slice[1] - piece.slice[0] : 1) * 0.72;
+          const r = Math.min(bowlW * 0.17, w * (piece.slice ? piece.slice[1] - piece.slice[0] : 1) * 0.72);
           g.globalAlpha = (f - 0.85) / 0.15;
           g.drawImage(contact, x - r, y - r * 0.62, r * 2, r * 1.5);
           g.globalAlpha = 1;
@@ -310,7 +310,8 @@ export async function createPhotoScene(canvas: HTMLCanvasElement, pack: string, 
 
   return {
     render,
-    resize(width: number, height: number) {
+    /** `words` is where the closing text ends on a tall screen; the pack stands below it. */
+    resize(width: number, height: number, words: number) {
       W = width;
       H = height;
       tall = W < H;
@@ -325,7 +326,7 @@ export async function createPhotoScene(canvas: HTMLCanvasElement, pack: string, 
       bowlTop = floor - bowlW * BOWL.ratio;
       packBase = bowlTop + (BOWL.rim + 0.1) * bowlW;
       // The whole pack shows, from under the menu (or the words, on a phone) down to the floor
-      const top = tall ? Math.max(H * 0.515, 352) : Math.max(104, H * 0.13);
+      const top = tall ? Math.max(H * 0.515, words + 14) : Math.max(104, H * 0.13);
       packW = Math.min(W * (tall ? 0.64 : 0.27), ((H * 0.975 - top) * photos.pack.width) / photos.pack.height);
       bowlScale = tall ? 0.8 : 1;
       packX = W * (tall ? 0.38 : 0.64);

@@ -16,7 +16,7 @@ export default async function ProductsPage() {
         <p className={styles.lead}>{site.products.lead}</p>
         <CardList items={site.flavours} />
         <h2>For offices, stores and gifting</h2>
-        <CardList items={site.offers} />
+        <CardList items={[site.bulk]} />
       </main>
       <Footer home="/" />
     </>

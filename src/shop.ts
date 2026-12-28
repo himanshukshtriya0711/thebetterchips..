@@ -70,7 +70,28 @@ export function checkCustomer(raw: unknown): { customer: Customer; errors: Parti
   return { customer, errors };
 }
 
-export function emailOrder(site: Site, cart: Cart, c?: Partial<Customer>) {
-  const body = `Hello, I would like to order:\n${linesOf(site, cart).map((l) => `${packsOf(l.packs)} of ${l.flavour.name}`).join("\n")}\n\nName: ${c?.name ?? ""}\nPhone: ${c?.phone ?? ""}\nDelivery address: ${[c?.address, c?.city, c?.state, c?.pin].filter(Boolean).join(", ")}`;
-  return `mailto:${site.contact.email}?subject=${encodeURIComponent("Order: The Better Chips")}&body=${encodeURIComponent(body)}`;
+/** The order in words, ready to send. */
+export function orderText(site: Site, cart: Cart, c?: Partial<Customer>) {
+  const bill = trialFor(site) ? null : billFor(site, cart);
+  return [
+    "Hello, I would like to order:",
+    ...linesOf(site, cart).map((l) => `${packsOf(l.packs)} of ${l.flavour.name}`),
+    ...(bill ? [`Total with delivery: ${rupees(bill.total)}`] : []),
+    "",
+    `Name: ${c?.name ?? ""}`,
+    `Phone: ${c?.phone ?? ""}`,
+    `Delivery address with PIN code: ${[c?.address, c?.city, c?.state, c?.pin].filter(Boolean).join(", ")}`,
+  ].join("\n");
 }
+
+export const emailOrder = (site: Site, cart: Cart, c?: Partial<Customer>) =>
+  `mailto:${site.contact.email}?subject=${encodeURIComponent("Order: The Better Chips")}&body=${encodeURIComponent(orderText(site, cart, c))}`;
+
+/** A WhatsApp chat with a number from the settings. Numbers without a country code are Indian. */
+export const whatsappLink = (number: string, text = "") =>
+  `https://wa.me/${number.replace(/\D/g, "").replace(/^0?(?=\d{10}$)/, "91")}${text && `?text=${encodeURIComponent(text)}`}`;
+
+/** Where an order goes when it isn't paid online: to WhatsApp, or by email if no number is set. */
+export const sendOrder = (site: Site, cart: Cart, c?: Partial<Customer>) => site.contact.whatsapp
+  ? { href: whatsappLink(site.contact.whatsapp, orderText(site, cart, c)), target: "_blank", rel: "noreferrer" }
+  : { href: emailOrder(site, cart, c) };

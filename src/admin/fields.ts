@@ -92,7 +92,8 @@ export const SECTIONS: Record<Section, { tab: "products" | "content" | "seo"; ti
     tab: "content",
     title: "Contact",
     shape: group(
-      text("email", "Email", 120, { check: "email", help: "Orders and sample requests by email go here" }),
+      text("email", "Email", 120, { check: "email", help: "Orders and rate card requests by email go here" }),
+      text("whatsapp", "WhatsApp number for orders", 20, { optional: true, check: "phone", help: "The cart sends every order here. Leave it empty to take payments on the website instead." }),
       lines("phones", "Phone numbers", "One per line", "phone"),
       text("instagram", "Instagram link", 200, { check: "url" }),
     ),
@@ -103,13 +104,13 @@ export const SECTIONS: Record<Section, { tab: "products" | "content" | "seo"; ti
     shape: group(
       text("title", "Headline", 32),
       text("text", "Line below it", 90),
-      area("endTitle", "Headline after the chopping", 45, { help: "Two short lines fit best" }),
-      area("endText", "Text after the chopping", 180),
+      area("endTitle", "Headline after the chopping", 60, { help: "Two or three short lines fit best" }),
+      area("endText", "Text after the chopping", 260),
     ),
   },
   products: { tab: "content", title: "Products", shape: group(text("title", "Headline on the home page", 50), text("lead", "Intro on the products page", 160)) },
   story: { tab: "content", title: "Why TBC", shape: group(text("title", "Headline", 60), area("text", "Story", 320), text("link", "Instagram video", 200, { optional: true, check: "instagram", help: "Paste the link of a reel to replace the video here. Empty shows the first one again." })) },
-  beliefs: { tab: "content", title: "Four promises", shape: { kind: "rows", fixed: true, name: "title", item: group(text("title", "Title", 24), area("text", "Text", 160), { key: "src", label: "Photo", help: "Cut out, with a transparent background. The last promise always shows your first pack instead.", shape: { kind: "image", use: "cutout" } }) } },
+  beliefs: { tab: "content", title: "Four promises", shape: { kind: "rows", fixed: true, name: "title", item: group(text("title", "Title", 40), area("text", "Text", 1000, { help: "Start a new line for a smaller paragraph. A short last line is shown in bold." }), { key: "src", label: "Photo", help: "Cut out, with a transparent background. The second one is seen through a magnifying glass, so use a tall, sharp photo of the back of a pack. The third one shows your first three packs in a kadhai, until you put another photo there. The last promise always shows your first pack instead.", shape: { kind: "image", use: "cutout" } }) } },
   steps: { tab: "content", title: "From farm to pack", shape: { kind: "rows", fixed: true, name: "title", item: group(text("title", "Title", 32), area("text", "Text", 140)) } },
   label: { tab: "content", title: "Ingredient list banner", shape: group(text("title", "Headline", 60), area("text", "Text", 160), { key: "image", label: "Photo", help: "Wide, with the chips on the right", shape: { kind: "image", use: "wide" } }) },
   roots: {
@@ -132,10 +133,10 @@ export const SECTIONS: Record<Section, { tab: "products" | "content" | "seo"; ti
       ),
     },
   },
-  offers: {
+  bulk: {
     tab: "content",
-    title: "Samples and bulk cards",
-    shape: { kind: "rows", fixed: true, name: "name", item: group(text("name", "Name", 40), text("kind", "Kind"), text("line", "Short line", 40), lines("points", "Points"), text("action", "Button", 30)) },
+    title: "Bulk card",
+    shape: group(text("name", "Name", 40), text("kind", "Kind"), text("line", "Short line", 40), lines("points", "Points"), text("action", "Button", 30, { help: "Also used in For business" })),
   },
   business: {
     tab: "content",

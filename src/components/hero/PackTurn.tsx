@@ -7,6 +7,7 @@ import gsap from "gsap";
 import type { Flavour, Theme } from "@/content";
 import { useSite } from "../SiteContext";
 import { createPack, DROPS } from "./packModel";
+import { SNAP } from "./timing";
 import styles from "./hero.module.css";
 
 /** Canvas size against pack height; .turn canvas in the CSS uses the same number. */
@@ -62,6 +63,8 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
     };
     const rest = () => { aimed = inside = false; el.dataset.front = "false"; };
     const lift = (e: PointerEvent) => { if (e.pointerType !== "mouse") closing = window.setTimeout(rest, 900); };
+    // A chip breaking nearby makes the packs jump a little
+    const flinch = () => window.setTimeout(() => { speed.y += 1.5; speed.x += place ? Math.sign(place) * 1.4 : 0.8; }, SNAP * 1000);
     const start = () => { opening = window.setTimeout(() => { open = true; }, Math.abs(place) * 160); };
 
     const tick = (time: number, delta: number) => {
@@ -97,6 +100,7 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
     observer.observe(el);
     view.addEventListener("webglcontextlost", lost);
     window.addEventListener("tbc:open", start);
+    window.addEventListener("tbc:snap", flinch);
     window.addEventListener("pointermove", point, { passive: true });
     window.addEventListener("pointerdown", point, { passive: true });
     window.addEventListener("pointerup", lift);
@@ -110,6 +114,7 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
       observer.disconnect();
       view.removeEventListener("webglcontextlost", lost);
       window.removeEventListener("tbc:open", start);
+      window.removeEventListener("tbc:snap", flinch);
       window.removeEventListener("pointermove", point);
       window.removeEventListener("pointerdown", point);
       window.removeEventListener("pointerup", lift);
@@ -150,7 +155,7 @@ export default function Packs() {
     return () => window.removeEventListener("tbc:open", out);
   }, []);
   return (
-    <div ref={trio} className={styles.trio} style={{ "--wide": 0.57 + 0.56 * (packs.length - 1) } as React.CSSProperties}>
+    <div ref={trio} data-packs className={styles.trio} style={{ "--wide": 0.57 + 0.56 * (packs.length - 1) } as React.CSSProperties}>
       {shown.map(({ flavour, place }) => <PackTurn key={flavour.slug} flavour={flavour} place={place} />)}
     </div>
   );

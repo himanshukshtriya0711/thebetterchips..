@@ -7,6 +7,7 @@ import Lenis from "lenis";
 import Burst from "../Burst";
 import Preloader from "../Preloader";
 import { useSite } from "../SiteContext";
+import ChipRing, { SnapButton } from "./Chips";
 import Packs from "./PackTurn";
 import { createPhotoScene, type PhotoScene } from "./photoScene";
 import { END, OUTRO_AT, ramp, smooth, TIMING } from "./timing";
@@ -33,7 +34,8 @@ export default function Hero() {
     lenis?.stop();
 
     const measure = () => {
-      const size = scene?.resize(view.clientWidth, view.clientHeight);
+      const words = outro.current!.lastElementChild as HTMLElement;
+      const size = scene?.resize(view.clientWidth, view.clientHeight, words.offsetTop + words.offsetHeight);
       if (size) {
         view.style.setProperty("--pack-x", `${size.packX}px`);
         view.style.setProperty("--pack-y", `${size.packY}px`);
@@ -115,11 +117,13 @@ export default function Hero() {
           <p ref={real} className={`${styles.big} ${styles.real}`}><span>Real </span><span>ingredients.</span></p>
 
           <div ref={intro} className={styles.intro}>
-            <div>
+            <div className={styles.words}>
               <h1>{hero.title}</h1>
               <p>{hero.text}</p>
+              <SnapButton />
             </div>
             <Packs />
+            <ChipRing />
           </div>
 
           <div ref={outro} className={styles.outro}>

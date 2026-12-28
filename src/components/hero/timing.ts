@@ -3,6 +3,8 @@
 export const TIMING = { intro: 0.75, enter: 0.36, cut: 1.2, fall: 1.42 };
 export const OUTRO_AT = 2.3;
 export const END = 3.25;
+/** Seconds between the press and the crunch: the chip flies up and bends first. */
+export const SNAP = 0.3;
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export const ramp = (x: number, a: number, b: number) => clamp01((x - a) / (b - a));

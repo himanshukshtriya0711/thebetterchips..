@@ -4,7 +4,9 @@
 // "Trans fat free" (0.20 g is not below the 0.2 g limit), "Sugar free" and "Cholesterol free".
 const CONTACT = {
   email: "contact@betterchips.shop",
-  phones: ["+91 84170 64243", "+91 91404 97097", "+91 88407 43434"],
+  phones: ["+91 84170 64243","+91 88407 43434"],
+  /** Orders from the cart go here. Empty: the cart leads to the checkout, or to email while prices are missing. */
+  whatsapp: "+91 88407 43434",
   instagram: "https://www.instagram.com/thebetterchips.shop",
 };
 
@@ -133,26 +135,16 @@ const NUTRITION: { name: string; amount: number | null; unit: string; limit: str
   { name: "Iron", amount: 3.79, unit: "mg", limit: "", part: false },
 ];
 
-/** Not sold through the cart: these open an email. */
-export type Offer = { theme: "sample" | "bulk"; name: string; line: string; kind: string; points: string[]; action: string };
-const OFFERS: Offer[] = [
-  {
-    theme: "sample",
-    name: "Taste it first",
-    line: "We’ll get back to you shortly",
-    kind: "Samples for your team",
-    points: ["For offices, hotels, airlines and stores", "Email your name, phone number and needs", "All three flavours to choose from"],
-    action: "Request samples",
-  },
-  {
-    theme: "bulk",
-    name: "Snacking at scale",
-    line: "Pan-India delivery",
-    kind: "Bulk, retail and gifting packs",
-    points: ["Other pack sizes on request", "Three-flavour combos for festive hampers", "Order quantities agreed with our trade team"],
-    action: "Ask for the rate card",
-  },
-];
+/** Not sold through the cart: the button opens an email. */
+const BULK = {
+  theme: "bulk",
+  name: "Snacking at scale",
+  line: "Pan-India delivery",
+  kind: "Bulk, retail and gifting packs",
+  points: ["Other pack sizes on request", "Three-flavour combos for festive hampers", "Order quantities agreed with our trade team"],
+  action: "Ask for the rate card",
+};
+export type Offer = typeof BULK;
 
 const STORY = "For decades, banana chips stood still: the same palm oil, the same round slices, the same plain packaging. TBC began with one question: what if we made them genuinely better?";
 
@@ -162,15 +154,15 @@ const ROOTS = {
   mission: "To bring the authentic taste of farsaan to the desk of every Indian, and to the shelf of every shopper who values quality.",
   values: [
     { title: "Respect tradition", text: "The familiar crunch and honest flavour stay intact. Authentic taste is our starting point." },
-    { title: "Better ingredients", text: "Rice bran oil replaces palm oil, with no added preservatives in any flavour." },
+    { title: "Better ingredients", text: "Rice bran oil replaces palm oil, and every ingredient is listed on the product page." },
     { title: "Modern design", text: "A distinctive long chip in a premium resealable pouch." },
   ],
 };
 
 const BELIEFS = [
-  { title: "No palm oil", text: "Every chip is fried in 100% rice bran oil. Its neutral taste lets the banana speak for itself.", image: "banana", src: "/img/fruit/banana-large.webp", w: 1200, h: 676 },
-  { title: "Clean label", text: "No added preservatives. Amdavadi Style is just raw green bananas, rice bran oil and rock salt.", image: "spinach", src: "/img/fruit/spinach-large.webp", w: 1400, h: 776 },
-  { title: "The long chip", text: "A longer cut means a bolder crunch and more flavour in every bite.", image: "pile", src: "/img/real/pile.webp", w: 1300, h: 587 },
+  { title: "No palm oil", text: "Every chip is fried in 100% rice bran oil. Its neutral taste lets the banana speak for itself.\nWe chose rice bran oil for its naturally rich composition of unsaturated fatty acids, including MUFA and PUFA. It also contains naturally occurring vitamin E compounds and gamma-oryzanol. Its mild flavour allows our Amdavadi spices to shine without overpowering the banana. It’s a thoughtful choice of oil, because better snacking starts with better choices.\nNo palm oil. No unnecessary fuss. Just great crunch and bold flavour.", image: "banana", src: "/img/fruit/banana-large.webp", w: 1200, h: 676 },
+  { title: "Clean label", text: "Whether it’s our Amdavadi Style, Rajwadi Tadka or Punjabi Peri Pauna, we believe you deserve to know what goes into your snacks.\nSome flavours may contain permitted preservatives or additional ingredients, and we’re upfront about that. No hiding behind fancy claims, no confusing ingredient lists and no promises that our products cannot keep.\nWe’re a growing brand, and we’re learning every day. We invite food influencers, nutritionists and label-reading enthusiasts to scrutinise our packaging, question our ingredients and point out anything we may have missed.\nIf something needs correcting, we’ll take responsibility and work on it.\nBecause trust isn’t built by claiming to be perfect. It’s built by being transparent, listening and getting better.", image: "back", src: "/img/pack-back.webp", w: 1254, h: 1920 },
+  { title: "Tradition, with a modern twist.", text: "We’re bringing traditional Indian snacking into a new generation.\nAt TBC, we believe our traditional snacks deserve a premium makeover. We’re reimagining familiar favourites with exciting Gen Z-inspired flavours, thoughtfully selected ingredients and contemporary packaging.\nFrom the boldness of Rajwadi Tadka to the kick of Punjabi Peri Pauna and the roots of Amdavadi Style, we’re blending India’s rich snacking culture with today’s evolving tastes.", image: "kadhai", src: "/img/kadhai.webp", w: 1080, h: 540 },
   { title: "Stays fresh", text: "A 60 g resealable pouch that’s easy to carry and easy to share. Shelf life: 6+ months.", image: "pack", src: "/img/pack.webp", w: 836, h: 1280 },
 ];
 
@@ -192,17 +184,16 @@ const BUSINESS = [
 const FAQS = [
   { question: "Which oil do you use?", answer: "100% rice bran oil in all three flavours. Never palm oil." },
   { question: "Which flavours can I get?", answer: "Amdavadi Style is lightly salted and mild. Punjabi Peri Pauna is a bold peri-peri. Rajwadi Tadka is a tangy masala with black pepper, dry mango and turmeric." },
-  { question: "Are there added preservatives?", answer: "No, not in any flavour. Amdavadi Style has only three ingredients. The full list for each flavour is on its product page." },
+  { question: "Are there added preservatives?", answer: "Not in Amdavadi Style: it is only raw green bananas, rice bran oil and rock salt. Some flavours may contain permitted preservatives or additional ingredients. The full list for each flavour is on its product page." },
   { question: "Do the chips contain allergens?", answer: `Punjabi Peri Pauna contains soya. ${PACK_FACTS.allergens.replace("Made", "All our chips are made")}` },
   { question: "How long do they keep?", answer: `The shelf life is 6+ months. ${PACK_FACTS.storage} The pouch reseals after opening.` },
   { question: "Do you supply in bulk?", answer: "Yes, with pan-India delivery. Email us for the rate card, other pack sizes and gifting packs." },
-  { question: "How do I get samples?", answer: "Email us with your name, phone number and what you need. We’ll get back to you shortly." },
 ];
 
 /** Newest first. `name` is a clip in public/video; anything added in the admin panel has an Instagram link instead. */
 const REELS: { name?: string; link: string; title: string; text: string }[] = [
   { name: "review", link: "", title: "A bonfire review", text: "By @rajeevdas_on_adv" },
-  { name: "office", link: "", title: "Awkward for some", text: "Preservatives and palm oil meet our pack" },
+  { name: "office", link: "", title: "Awkward for some", text: "Palm oil meets our pack" },
   { name: "mountains", link: "", title: "Up in the mountains", text: "The pack puffed up on the way" },
   { name: "diwali", link: "", title: "Something better for Diwali", text: "Skip the usual gift box" },
   { name: "marketing", link: "", title: "No place is safe", text: "From our founder’s marketing" },
@@ -239,8 +230,8 @@ export const SITE = {
   hero: {
     title: "Snack the better way",
     text: "Real ingredients, no palm oil. Scroll to start chopping.",
-    endTitle: "No palm oil.\nNo compromises.",
-    endText: "Long banana chips, cut lengthwise in the Amdavadi farsaan tradition and fried in 100% rice bran oil.",
+    endTitle: "No palm oil.\nNo compromises.\nBetter choice.",
+    endText: "Not the usual little rounds. Our bananas are sliced lengthwise to give you those signature long, satisfying chips, inspired by the farsaan tradition and fried in 100% rice bran oil. Providing you with fibre, magnesium and vitamins.",
   },
   products: {
     title: "Three flavours, one long cut",
@@ -256,7 +247,7 @@ export const SITE = {
   },
   roots: ROOTS,
   reels: REELS,
-  offers: OFFERS,
+  bulk: BULK,
   business: {
     title: "Snacking at scale",
     text: "Retail, hypermarkets, distribution, hospitality and gifting. We deliver across India, and order quantities stay flexible for a launch.",
@@ -279,5 +270,4 @@ export type Site = typeof SITE;
 export type Section = keyof Site;
 
 const mail = (site: Site, subject: string) => `mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}`;
-export const sampleLink = (site: Site) => mail(site, "Sample request");
-export const offerLink = (site: Site, theme: Offer["theme"]) => (theme === "sample" ? sampleLink(site) : mail(site, "Rate card for bulk and retail orders"));
+export const bulkLink = (site: Site) => mail(site, "Rate card for bulk and retail orders");

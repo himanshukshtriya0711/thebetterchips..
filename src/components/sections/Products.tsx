@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type PointerEvent, useEffect, useRef } from "react";
-import { type Flavour, type Offer, offerLink } from "@/content";
+import { type Flavour, type Offer, bulkLink } from "@/content";
 import Burst from "../Burst";
 import Logo from "../Logo";
 import { useSite } from "../SiteContext";
@@ -32,16 +32,6 @@ function Scene({ item }: { item: Item }) {
         <Pack src={item.image} className={styles.pouch} />
         <Chip n={2} className={styles.d} />
         <Chip n={0} className={styles.e} />
-      </>
-    );
-  if (item.theme === "sample")
-    return (
-      <>
-        <Burst className={styles.sun} />
-        <Chip n={0} className={styles.f} />
-        <Chip n={2} className={styles.g} />
-        <Chip n={0} className={styles.h} />
-        <Image className={styles.bowl} src="/img/real/tbc-chips-2.webp" alt="" width={900} height={714} sizes="(max-width: 900px) 70vw, 24vw" />
       </>
     );
   return (
@@ -96,7 +86,7 @@ function Card({ item, index }: { item: Item; index: number }) {
               </li>
             ))}
           </ul>
-          {"slug" in item ? <Buy flavour={item} /> : <div className={styles.buy}><a className={styles.button} href={offerLink(site, item.theme)}>{item.action}</a></div>}
+          {"slug" in item ? <Buy flavour={item} /> : <div className={styles.buy}><a className={styles.button} href={bulkLink(site)}>{item.action}</a></div>}
         </div>
       </article>
     </li>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { billFor, type Cart, checkCustomer, countOf, type Customer, describe, emailOrder, type Field, FIELDS, goneFrom, rupees, STATES } from "@/shop";
+import { billFor, type Cart, checkCustomer, countOf, type Customer, describe, type Field, FIELDS, goneFrom, rupees, sendOrder, STATES } from "@/shop";
 import { useSite } from "@/components/SiteContext";
 import Bill from "./Bill";
 import Carton from "./Carton";
@@ -42,11 +42,11 @@ export default function CheckoutView() {
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Customer>>({});
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{ text: string; email?: string } | null>(null);
+  const [problem, setProblem] = useState<{ text: string; send?: Customer } | null>(null);
   const [done, setDone] = useState<{ cart: Cart; receipt: string; payment: string; email: string; sure: boolean } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const online = billFor(site, cart) !== null;
+  const online = billFor(site, cart) !== null, by = site.contact.whatsapp ? "on WhatsApp" : "by email";
   useEffect(() => { if (online) loadRazorpay().catch(() => { /* tried again on Pay */ }); }, [online]);
   useEffect(() => { if (done) { scrollTo(0, 0); heading.current?.focus(); } }, [done]);
 
@@ -64,13 +64,13 @@ export default function CheckoutView() {
     if (first) return (form.current!.elements.namedItem(first) as HTMLElement).focus();
 
     setBusy(true);
-    const stop = (text: string, email?: string) => { setBusy(false); setProblem({ text, email }); };
+    const stop = (text: string, send?: Customer) => { setBusy(false); setProblem({ text, send }); };
     try {
       const res = await post("/api/checkout", { cart, customer, total: billFor(site, cart)?.total });
       const order = await res.json();
       if (order.error === "invalid") { setBusy(false); return setErrors(order.errors); }
       if (order.error === "changed") { router.refresh(); return stop("A price or our stock changed just now. No money was taken. Check the order below, then pay again."); }
-      if (order.error === "unavailable") return stop("Online payment isn’t switched on yet.", emailOrder(site, cart, customer));
+      if (order.error === "unavailable") return stop("Online payment isn’t switched on yet.", customer);
       if (!res.ok) return stop("The payment page didn’t open. No money was taken. Try again in a minute.");
       await loadRazorpay();
       let finished = false;
@@ -168,12 +168,12 @@ export default function CheckoutView() {
           <p className={styles.edit}>Your packs <Link href="/cart">Change</Link></p>
           <Bill cart={cart} />
           <div role="alert">
-            {problem && <p className={styles.problem}>{problem.text}{problem.email && <> <a href={problem.email}>Send this order by email</a> instead.</>}</p>}
+            {problem && <p className={styles.problem}>{problem.text}{problem.send && <> <a {...sendOrder(site, cart, problem.send)}>Send this order {by}</a> instead.</>}</p>}
           </div>
           {gone.length > 0 && <p className={styles.problem}>{gone.join(" and ")} out of stock. <Link href="/cart">Change your cart</Link> to order the rest.</p>}
           {gone.length > 0 ? null : bill
             ? <button className={styles.go} disabled={busy || !stored}>{busy ? "Opening payment…" : `Pay ${rupees(bill.total)}`}</button>
-            : <a className={styles.go} href={emailOrder(site, cart)}>Order by email</a>}
+            : <a className={styles.go} {...sendOrder(site, cart)}>Order {by}</a>}
           {bill && <p className={styles.note}>UPI, cards and netbanking through Razorpay. We never see your card details.</p>}
         </section>
       </form>
