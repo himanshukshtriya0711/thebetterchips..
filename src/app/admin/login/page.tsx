@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import styles from "@/admin/admin.module.css";
 import LoginForm from "@/admin/LoginForm";
+import Skeleton from "@/admin/Skeleton";
 import Logo from "@/components/Logo";
 import { canLogIn, isAdmin } from "@/server/auth";
 import { hasDb } from "@/server/db";
@@ -18,7 +19,7 @@ export default function LoginPage() {
     <main className={styles.login}>
       <div className={styles.loginLogo}><Logo bang="#fff" /></div>
       <h1>Admin</h1>
-      <Suspense fallback={<p>Loading…</p>}><Login /></Suspense>
+      <Suspense fallback={<Skeleton of="login" />}><Login /></Suspense>
     </main>
   );
 }

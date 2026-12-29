@@ -148,22 +148,38 @@ export type Offer = typeof BULK;
 
 const STORY = "For decades, banana chips stood still: the same palm oil, the same round slices, the same plain packaging. TBC began with one question: what if we made them genuinely better?";
 
+/** Text: a new line starts a paragraph, ** around words makes them bold, and a paragraph under 60 letters is shown large. */
 const ROOTS = {
-  title: "Proudly from Uttar Pradesh",
-  text: "We’re a young, founder-led brand from Uttar Pradesh, home of Awadh’s hospitality, where the guest is served the best. Our growth means more work for local farmers, packers and transporters.",
-  mission: "To bring the authentic taste of farsaan to the desk of every Indian, and to the shelf of every shopper who values quality.",
+  title: "Proudly from Uttar Pradesh.",
+  tagline: "Inspired by India’s snacking traditions.",
+  text: [
+    "We’re a young, founder-led brand from Uttar Pradesh, a state known for its rich food culture and Awadh’s tradition of hospitality, where guests are always served the best.",
+    "But somewhere along the way, we felt traditional Indian snacking stopped getting the attention it deserved. Familiar favourites were being treated as ordinary, with little effort to rethink their ingredients, presentation or place in modern lifestyles.",
+    "We thought it was time someone took traditional snacking seriously. So, we decided to do it ourselves.",
+    "And that’s how The Better Chips began.",
+    "We’re starting with our signature product — **long-cut banana chips**, inspired by traditional farsaan and brought to life with a contemporary twist. But this is only the beginning. We have many more exciting products and flavours in the pipeline, all rooted in India’s diverse snacking culture.",
+  ].join("\n"),
+  mission: "Our ambition is simple: to bring the authentic taste of farsaan to the desk of every Indian and to the shelves of every shopper who values quality.",
+  growth: "As we grow, we also hope to create more opportunities for local farmers, packers, transporters and the communities that help bring our products to you.",
+  valuesTitle: "What we believe in",
   values: [
-    { title: "Respect tradition", text: "The familiar crunch and honest flavour stay intact. Authentic taste is our starting point." },
-    { title: "Better ingredients", text: "Rice bran oil replaces palm oil, and every ingredient is listed on the product page." },
-    { title: "Modern design", text: "A distinctive long chip in a premium resealable pouch." },
+    { title: "Respect tradition", text: "We believe traditional snacks deserve more than nostalgia. Their familiar crunch, distinctive flavours and cultural roots are worth preserving. Authentic taste is where we begin; thoughtful reinvention is where we take it." },
+    { title: "Better ingredients", text: "Better snacking starts with better choices. We use rice bran oil instead of palm oil, and believe in being transparent about what goes into every pack. Every ingredient matters, and every ingredient deserves to be disclosed." },
+    { title: "Tradition meets modern thinking", text: "We’re bringing familiar Indian snacks into today’s world through contemporary flavours, distinctive products and modern packaging. The goal isn’t to change what makes these snacks special, but to make them exciting for a new generation." },
+    { title: "Always exploring", text: "Banana chips are our first step, not our final destination. We’re constantly exploring new products, regional flavours and ideas that celebrate India’s snacking diversity. There’s a lot more to come from TBC." },
+    { title: "Growing together", text: "We’re proud to build this brand from Uttar Pradesh. We want our growth to create opportunities across the value chain — from farmers and food producers to packers, suppliers and transporters. Because building a better brand should also mean creating value around us." },
   ],
+  closing: "We’re not here to reinvent tradition for the sake of it. We’re here to give it the attention, care and excitement it deserves.",
 };
 
-const BELIEFS = [
-  { title: "No palm oil", text: "Every chip is fried in 100% rice bran oil. Its neutral taste lets the banana speak for itself.\nWe chose rice bran oil for its naturally rich composition of unsaturated fatty acids, including MUFA and PUFA. It also contains naturally occurring vitamin E compounds and gamma-oryzanol. Its mild flavour allows our Amdavadi spices to shine without overpowering the banana. It’s a thoughtful choice of oil, because better snacking starts with better choices.\nNo palm oil. No unnecessary fuss. Just great crunch and bold flavour.", image: "banana", src: "/img/fruit/banana-large.webp", w: 1200, h: 676 },
-  { title: "Clean label", text: "Whether it’s our Amdavadi Style, Rajwadi Tadka or Punjabi Peri Pauna, we believe you deserve to know what goes into your snacks.\nSome flavours may contain permitted preservatives or additional ingredients, and we’re upfront about that. No hiding behind fancy claims, no confusing ingredient lists and no promises that our products cannot keep.\nWe’re a growing brand, and we’re learning every day. We invite food influencers, nutritionists and label-reading enthusiasts to scrutinise our packaging, question our ingredients and point out anything we may have missed.\nIf something needs correcting, we’ll take responsibility and work on it.\nBecause trust isn’t built by claiming to be perfect. It’s built by being transparent, listening and getting better.", image: "back", src: "/img/pack-back.webp", w: 1254, h: 1920 },
-  { title: "Tradition, with a modern twist.", text: "We’re bringing traditional Indian snacking into a new generation.\nAt TBC, we believe our traditional snacks deserve a premium makeover. We’re reimagining familiar favourites with exciting Gen Z-inspired flavours, thoughtfully selected ingredients and contemporary packaging.\nFrom the boldness of Rajwadi Tadka to the kick of Punjabi Peri Pauna and the roots of Amdavadi Style, we’re blending India’s rich snacking culture with today’s evolving tastes.", image: "kadhai", src: "/img/kadhai.webp", w: 1080, h: 540 },
-  { title: "Stays fresh", text: "A 60 g resealable pouch that’s easy to carry and easy to share. Shelf life: 6+ months.", image: "pack", src: "/img/pack.webp", w: 836, h: 1280 },
+/** How the picture of a promise is shown. */
+export const LOOKS = { banana: "Photo", back: "Photo under a magnifying glass", kadhai: "The first three packs in a kadhai", pack: "The first pack" } as const;
+export type Look = keyof typeof LOOKS;
+const BELIEFS: { title: string; text: string; image: Look; src: string }[] = [
+  { title: "No palm oil", text: "Every chip is fried in 100% rice bran oil. Its neutral taste lets the banana speak for itself.\nWe chose rice bran oil for its naturally rich composition of unsaturated fatty acids, including MUFA and PUFA. It also contains naturally occurring vitamin E compounds and gamma-oryzanol. Its mild flavour allows our Amdavadi spices to shine without overpowering the banana. It’s a thoughtful choice of oil, because better snacking starts with better choices.\nNo palm oil. No unnecessary fuss. Just great crunch and bold flavour.", image: "banana", src: "/img/fruit/banana-large.webp" },
+  { title: "Clean label", text: "Whether it’s our Amdavadi Style, Rajwadi Tadka or Punjabi Peri Pauna, we believe you deserve to know what goes into your snacks.\nSome flavours may contain permitted preservatives or additional ingredients, and we’re upfront about that. No hiding behind fancy claims, no confusing ingredient lists and no promises that our products cannot keep.\nWe’re a growing brand, and we’re learning every day. We invite food influencers, nutritionists and label-reading enthusiasts to scrutinise our packaging, question our ingredients and point out anything we may have missed.\nIf something needs correcting, we’ll take responsibility and work on it.\nBecause trust isn’t built by claiming to be perfect. It’s built by being transparent, listening and getting better.", image: "back", src: "/img/pack-back.webp" },
+  { title: "Tradition, with a modern twist.", text: "We’re bringing traditional Indian snacking into a new generation.\nAt TBC, we believe our traditional snacks deserve a premium makeover. We’re reimagining familiar favourites with exciting Gen Z-inspired flavours, thoughtfully selected ingredients and contemporary packaging.\nFrom the boldness of Rajwadi Tadka to the kick of Punjabi Peri Pauna and the roots of Amdavadi Style, we’re blending India’s rich snacking culture with today’s evolving tastes.", image: "kadhai", src: "/img/kadhai.webp" },
+  { title: "Stays fresh", text: "Fresh chips, thoughtfully packed in convenient 60 g resealable pouches.\nWe want every pack to reach you with the crunch and freshness you expect. Where needed, we use permitted preservatives to help maintain product quality and shelf life, with every ingredient clearly disclosed on the label.\nOur easy-to-carry pouches are made to be your perfect snacking companion, whether you’re travelling, watching a match, enjoying a game night, taking a break at work or simply satisfying those evening cravings.\nUnpack. Crunch. Reseal. Repeat.", image: "pack", src: "/img/pack.webp" },
 ];
 
 const STEPS = [
@@ -181,7 +197,17 @@ const BUSINESS = [
   { title: "Gifting", text: "Three-flavour combos for Diwali, Eid, Holi and corporate hampers." },
 ];
 
+/** Where a button made in the admin panel can go. */
+export const PLACES = {
+  hero: "First screen", story: "Why TBC", products: "Under the products", label: "Ingredient list banner", roots: "Uttar Pradesh",
+  reels: "Videos", business: "For business", questions: "Questions", footer: "Bottom of every page",
+} as const;
+export type Place = keyof typeof PLACES;
+const BUTTONS: { text: string; link: string; place: Place; shown: boolean }[] = [];
+
 const FAQS = [
+  { question: "What is The Better Chips?", answer: "The Better Chips (TBC) is a snack brand from Uttar Pradesh, India. It makes long banana chips: raw bananas sliced lengthwise in the Amdavadi farsaan tradition and fried in 100% rice bran oil instead of palm oil. They come in three flavours, in 60 g resealable pouches." },
+  { question: "How do I order?", answer: "Open Build your box, choose how many packs you want of each flavour, and press Order on WhatsApp. Your order opens as a ready-made message. Send it, and we reply with the price and the delivery charge." },
   { question: "Which oil do you use?", answer: "100% rice bran oil in all three flavours. Never palm oil." },
   { question: "Which flavours can I get?", answer: "Amdavadi Style is lightly salted and mild. Punjabi Peri Pauna is a bold peri-peri. Rajwadi Tadka is a tangy masala with black pepper, dry mango and turmeric." },
   { question: "Are there added preservatives?", answer: "Not in Amdavadi Style: it is only raw green bananas, rice bran oil and rock salt. Some flavours may contain permitted preservatives or additional ingredients. The full list for each flavour is on its product page." },
@@ -240,6 +266,18 @@ export const SITE = {
   story: { title: "Not your regular gol gol banana chips", text: STORY, link: "" },
   beliefs: BELIEFS,
   steps: STEPS,
+  buttons: BUTTONS,
+  /** Small headings and the buttons that are always there. */
+  labels: {
+    snap: "Snap a chip",
+    flavour: "Choose your flavour",
+    allProducts: "See all products",
+    inside: "See what’s inside",
+    reelsTitle: "Seen in the wild",
+    reelsText: "Our chips, our people, our phone cameras. Tap a video for sound.",
+    reelsMore: "See more on Instagram",
+    footer: "Let’s build something great together.",
+  },
   label: {
     title: "Bananas. Rice bran oil. Rock salt.",
     text: "That’s the whole ingredient list of Amdavadi Style, short enough to read at a glance.",
@@ -261,7 +299,7 @@ export const SITE = {
     google: "",
     image: "/img/share.jpg",
     pages: [
-      { path: "/", name: "Home", title: "The Better Chips: palm-oil-free chips", description: "Long-cut banana chips fried in 100% rice bran oil, in three Indian flavours. No palm oil. No compromises." },
+      { path: "/", name: "Home", title: "The Better Chips: long banana chips, no palm oil", description: "Long-cut banana chips fried in 100% rice bran oil, in three Indian flavours. No palm oil. No compromises." },
       { path: "/products", name: "All products", title: "Products: The Better Chips", description: "Long-cut banana chips in three flavours: Amdavadi Style, Punjabi Peri Pauna and Rajwadi Tadka. Fried in 100% rice bran oil." },
     ],
   },

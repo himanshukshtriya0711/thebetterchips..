@@ -17,6 +17,7 @@ select pg_advisory_xact_lock(726101);
 create table if not exists content (key text primary key, value jsonb not null, updated_at timestamptz not null default now());
 create table if not exists media (id text primary key, type text not null, data text not null, created_at timestamptz not null default now());
 create table if not exists logins (ip text not null, at timestamptz not null default now());
+create table if not exists limits (key text primary key, count int not null, until timestamptz not null);
 create table if not exists orders (
   id serial primary key,
   receipt text not null unique,
@@ -41,6 +42,7 @@ alter table content enable row level security;
 alter table media enable row level security;
 alter table logins enable row level security;
 alter table orders enable row level security;
+alter table limits enable row level security;
 commit;`;
 
 async function connect(): Promise<Db> {
@@ -64,7 +66,7 @@ async function connect(): Promise<Db> {
 
 /** Changing tables locks them, so only do it when something is missing. When TABLES gets a new column, check for that one here. */
 async function prepare(db: Db) {
-  const newest = await db.query("select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'orders' and column_name = 'removed_at'", []);
+  const newest = await db.query("select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'limits' and column_name = 'until'", []);
   if (!newest.length) await db.script(TABLES);
   return db;
 }

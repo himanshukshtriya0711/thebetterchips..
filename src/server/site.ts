@@ -43,7 +43,8 @@ export async function seoFor(path: string): Promise<Metadata> {
   const site = await getSite();
   const flavour = site.flavours.find((f) => path === `/products/${f.slug}`);
   const { title, description } = site.seo.pages.find((p) => p.path === path) ?? (flavour ? {
-    title: flavour.seo.title || `${flavour.name}: The Better Chips`,
+    // Says what it is, unless the name already does
+    title: flavour.seo.title || `${flavour.name}${/chips/i.test(flavour.name) ? "" : " banana chips"}: The Better Chips`,
     description: flavour.seo.description || `${flavour.kind}, fried in 100% rice bran oil. ${site.pack.pouch}.`,
   } : notFound());
   return {

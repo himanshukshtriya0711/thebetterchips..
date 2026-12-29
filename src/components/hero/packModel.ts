@@ -1,5 +1,7 @@
 // The pack photo wrapped around a puffed pouch, so it has real volume when it turns. Plain WebGL2, one mesh.
 // Under the cursor the skin opens: first a blueprint drawing of the pack, then the chips inside.
+import { fit, linked, onPhone } from "../phone";
+
 const COLS = 36, ROWS = 56;
 /** How many points the opening is made of; they trail behind the cursor and melt together. */
 export const DROPS = 7;
@@ -85,12 +87,13 @@ void main() {
   o = vec4(c.rgb * clamp(shade, .45, 1.35) + vec3(1., .96, .88) * max(0., gloss - rest * .6) * .26 * c.a, c.a);
 }`;
 
-/** `room` is how much bigger the square canvas is than the pack is tall. Returns null when WebGL is not available. */
-export async function createPack(canvas: HTMLCanvasElement, src: string, insideSrc: string, room: number, spice: readonly [number, number, number], alive: () => boolean) {
+/** `room` is how much bigger the square canvas is than the pack is tall. The photo of the inside is fetched after `calm`. Returns null when WebGL is not available. */
+export async function createPack(canvas: HTMLCanvasElement, src: string, insideSrc: string, room: number, spice: readonly [number, number, number], alive: () => boolean, calm: Promise<void>) {
+  const most = onPhone() ? 1.5 : 2;
   const gl = canvas.getContext("webgl2", { antialias: true, premultipliedAlpha: true });
   if (!gl) return null;
-  const [img, chips] = [src, insideSrc].map((url) => Object.assign(new Image(), { src: url }));
-  await Promise.all([img.decode(), chips.decode()]);
+  const img = Object.assign(new Image(), { src });
+  await img.decode();
   // React mounts twice in development and both mounts share this canvas; only the live one may set it up
   if (!alive()) return null;
 
@@ -102,10 +105,7 @@ export async function createPack(canvas: HTMLCanvasElement, src: string, insideS
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error(gl.getProgramInfoLog(program));
-    return null;
-  }
+  if (!(await linked(gl, program)) || !alive()) return null;
   gl.useProgram(program);
 
   const points: number[] = [], index: number[] = [];
@@ -127,7 +127,7 @@ export async function createPack(canvas: HTMLCanvasElement, src: string, insideS
 
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
-  [img, chips].forEach((picture, unit) => {
+  const paint = (picture: HTMLImageElement, unit: number) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
@@ -136,7 +136,18 @@ export async function createPack(canvas: HTMLCanvasElement, src: string, insideS
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-  });
+  };
+  paint(img, 0);
+  // Chip-coloured until the photo of the inside is there; nobody sees it before touching a pack
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([226, 160, 58, 255]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  calm.then(async () => {
+    const chips = Object.assign(new Image(), { src: fit(insideSrc, 640) });
+    await chips.decode();
+    if (alive() && !gl.isContextLost()) paint(chips, 1);
+  }).catch(console.error);
   gl.uniform1i(gl.getUniformLocation(program, "photo"), 0);
   gl.uniform1i(gl.getUniformLocation(program, "inside"), 1);
 
@@ -150,7 +161,7 @@ export async function createPack(canvas: HTMLCanvasElement, src: string, insideS
 
   return {
     resize(css: number) {
-      canvas.width = canvas.height = Math.round(css * Math.min(devicePixelRatio, 2));
+      canvas.width = canvas.height = Math.round(css * Math.min(devicePixelRatio, most));
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     /** `opening` holds x, y and radius of every drop. */

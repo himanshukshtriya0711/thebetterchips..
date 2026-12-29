@@ -4,6 +4,7 @@ import styles from "@/admin/admin.module.css";
 import AddOrder from "@/admin/AddOrder";
 import OrderCard from "@/admin/OrderCard";
 import { type View, VIEWS } from "@/admin/orders";
+import Skeleton from "@/admin/Skeleton";
 import { requireAdmin } from "@/server/auth";
 import { listOrders, summary } from "@/server/orders";
 import { razorpayKey } from "@/server/razorpay";
@@ -59,7 +60,7 @@ export default function OrdersPage({ searchParams }: Props) {
   return (
     <>
       <h1>Orders</h1>
-      <Suspense fallback={<p>Loading orders…</p>}><Orders searchParams={searchParams} /></Suspense>
+      <Suspense fallback={<Skeleton of="orders" />}><Orders searchParams={searchParams} /></Suspense>
     </>
   );
 }

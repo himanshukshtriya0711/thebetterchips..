@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Burst from "../Burst";
+import Buttons from "../Buttons";
 import InstagramReel from "../InstagramReel";
 import Reel from "../Reel";
 import { useSite } from "../SiteContext";
@@ -12,17 +13,25 @@ export default function Story() {
   const { story } = useSite(), words = story.text.split(" ");
   const root = useRef<HTMLElement>(null);
   const text = useRef<HTMLParagraphElement>(null);
-  useScrollProgress(root, "pass");
-  useScrollProgress(text, "pass");
+  const clip = useRef<HTMLElement>(null);
+  useScrollProgress(root, "pass", (p) => clip.current!.style.setProperty("--p", p.toFixed(4)), false);
+  // The words darken one after the other; only the ones that change are touched
+  useScrollProgress(text, "pass", (p) => {
+    [...text.current!.children].forEach((word, i) => {
+      const seen = `${Math.round(Math.min(1, Math.max(0.18, ((p * 1.15 - 0.3) * words.length) / 0.8 - i)) * 100) / 100}`, { style } = word as HTMLElement;
+      if (style.opacity !== seen) style.opacity = seen;
+    });
+  }, false);
   return (
     <section ref={root} id="why-tbc" className={styles.story}>
       <div>
         <h2>{story.title}</h2>
-        <p ref={text} className={styles.text} style={{ "--n": words.length } as React.CSSProperties}>
-          {words.map((word, i) => <span key={i} style={{ "--i": i } as React.CSSProperties}>{word} </span>)}
+        <p ref={text} className={styles.text}>
+          {words.map((word, i) => <span key={i}>{word} </span>)}
         </p>
+        <Buttons place="story" />
       </div>
-      <figure className={styles.clip}>
+      <figure ref={clip} className={styles.clip}>
         <Burst className={styles.burst} />
         {story.link
           ? <InstagramReel link={story.link} label="Video on Instagram" className={styles.reel} />

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type PointerEvent, useEffect, useRef } from "react";
 import { type Flavour, type Offer, bulkLink } from "@/content";
 import Burst from "../Burst";
+import Buttons from "../Buttons";
 import Logo from "../Logo";
 import { useSite } from "../SiteContext";
 import Buy from "../shop/Buy";
@@ -120,9 +121,10 @@ export default function Products() {
     <section id="products" className={styles.products}>
       <div className={styles.head}>
         <h2>{site.products.title}</h2>
-        <Link href="/products">See all products</Link>
+        <Link href="/products">{site.labels.allProducts}</Link>
       </div>
       <CardList items={site.flavours} deck />
+      <Buttons place="products" center />
     </section>
   );
 }

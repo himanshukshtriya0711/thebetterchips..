@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
-import JsonLd from "@/components/JsonLd";
+import JsonLd, { trail } from "@/components/JsonLd";
 import { CardList, Showcase } from "@/components/sections/Products";
 import Buy from "@/components/shop/Buy";
 import SiteHeader from "@/components/SiteHeader";
@@ -21,15 +21,23 @@ const amount = (n: number, unit: string) => `${n.toLocaleString("en-IN", { maxim
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
   const [{ slug }, site] = await Promise.all([params, getSite()]);
   const flavour = site.flavours.find((f) => f.slug === slug) ?? notFound();
-  const page = `${addressOf(site)}/products/${slug}`;
+  const home = addressOf(site), page = `${home}/products/${slug}`;
   const { pack, nutrition } = site;
   return (
     <>
       <JsonLd data={{
-        "@type": "Product", name: `The Better Chips ${flavour.name}`, description: flavour.text, image: `${addressOf(site)}${flavour.image}`, url: page, brand: { "@type": "Brand", name: "The Better Chips" },
+        "@type": "Product", "@id": `${page}#product`, name: `The Better Chips ${flavour.name}`, description: flavour.text, image: `${home}${flavour.image}`, url: page, sku: slug, category: "Banana chips",
+        brand: { "@type": "Brand", name: "The Better Chips" }, countryOfOrigin: { "@type": "Country", name: "India" },
+        weight: { "@type": "QuantitativeValue", value: pack.grams, unitCode: "GRM" },
+        additionalProperty: [
+          ["Ingredients", flavour.ingredients], ["Allergen advice", `${flavour.contains} ${pack.allergens}`.trim()], ["Taste", flavour.profile], ["Shelf life", pack.life], ["Storage", pack.storage],
+          // Lab results only where they belong to this flavour
+          ...(flavour.tested ? nutrition.rows.filter((r) => r.amount !== null).map((r) => [`${r.name} per 100 g`, `${r.amount} ${r.unit}`]) : []),
+        ].map(([name, value]) => ({ "@type": "PropertyValue", name, value })),
         // Only a real price, never the made-up test one
         ...(flavour.price !== null && { offers: { "@type": "Offer", url: page, price: flavour.price, priceCurrency: "INR", availability: `https://schema.org/${flavour.soldOut ? "OutOfStock" : "InStock"}` } }),
       }} />
+      <JsonLd data={trail(home, ["Products", "/products"], [flavour.name, `/products/${slug}`])} />
       <SiteHeader home="/" />
       <main>
         <section className={`${styles.top} ${styles[flavour.theme]}`}>

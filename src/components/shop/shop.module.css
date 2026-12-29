@@ -3,7 +3,11 @@
 .page h1 { font-size: clamp(2.8rem, 6vw, 5rem); outline: none; }
 .page :focus-visible { outline-color: var(--black); }
 .columns { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: clamp(24px, 5vh, 48px); }
-.columns[data-ready="false"] { visibility: hidden; }
+/* Until the browser has read the cart, everything that depends on it is a grey shape */
+.columns[data-ready="false"] { pointer-events: none; }
+.columns[data-ready="false"] :is(.counter, .sum, .go, .bill, .note, .carton, .row) { border-color: transparent; border-radius: 14px; background: rgb(20 18 18 / 0.13); color: transparent; animation: wait 1.1s ease-in-out infinite alternate; }
+.columns[data-ready="false"] :is(.counter, .sum, .go, .bill, .note, .carton, .row) * { visibility: hidden; }
+@keyframes wait { to { opacity: 0.45; } }
 
 .columns > .carton { width: min(100%, 66svh, 480px); min-width: min(100%, 300px); margin-inline: auto; }
 

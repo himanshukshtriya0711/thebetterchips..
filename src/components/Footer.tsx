@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { CREDITS, LINKS } from "@/content";
 import { whatsappLink } from "@/shop";
+import Buttons from "./Buttons";
 import styles from "./footer.module.css";
 import Logo from "./Logo";
 import { useSite } from "./SiteContext";
@@ -21,7 +22,7 @@ const SIZE = [[486, 203], [560, 65], [432, 253]] as const;
 
 /** `home` is "/" on pages other than the home page, so the section links lead back there. */
 export default function Footer({ home = "" }: { home?: string }) {
-  const { contact } = useSite();
+  const { contact, labels } = useSite();
   const root = useRef<HTMLElement>(null);
   const pile = useRef<HTMLDivElement>(null);
 
@@ -51,7 +52,7 @@ export default function Footer({ home = "" }: { home?: string }) {
   return (
     <footer ref={root} id="contact" className={styles.footer}>
       <div className={styles.main}>
-        <p className={styles.hello}>Let’s build something great together.</p>
+        <div className={styles.hello}><p>{labels.footer}</p><Buttons place="footer" /></div>
         <address>
           <a href={`mailto:${contact.email}`}>{contact.email}</a>
           {contact.phones.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>{p}</a>)}

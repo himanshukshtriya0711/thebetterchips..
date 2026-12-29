@@ -116,6 +116,10 @@
   .intro p { margin-top: 1rem; }
   .trio { --h: min(46svh, 89.5vw / var(--wide)); align-self: center; }
   .turn a { max-width: calc(var(--h) * 0.53); }
+  /* Room for a thumb around the names */
+  .turn a::after { content: ""; position: absolute; inset: -12px 0; }
+  /* The same shadow without a filter, which phones would redraw on every frame */
+  .turn::before { bottom: -7%; height: 14%; filter: none; background: radial-gradient(closest-side, rgb(92 52 0 / 0.5), rgb(92 52 0 / 0.32) 45%, transparent); }
   .big.big span { left: 0; right: 0; width: 100%; text-align: center; font-size: 11.4vw; top: 13svh; transform: none; }
   .big.big span:last-child { top: calc(13svh + 1em); }
 }

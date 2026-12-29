@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useSite } from "../SiteContext";
+import Buttons from "../Buttons";
 import InstagramReel from "../InstagramReel";
 import Reel from "../Reel";
 import { useScrollProgress } from "../useScrollProgress";
@@ -9,7 +10,7 @@ import styles from "./reels.module.css";
 
 /** The brand's own Instagram clips. On wide screens scrolling pulls the row sideways; on phones it swipes. */
 export default function Reels() {
-  const { contact, reels } = useSite();
+  const { contact, reels, labels } = useSite();
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   useScrollProgress(root, "pin", (p) => {
@@ -22,8 +23,9 @@ export default function Reels() {
       <div className={styles.stage}>
         <div ref={track} className={styles.track}>
           <div className={styles.intro}>
-            <h2>Seen in the wild</h2>
-            <p>Our chips, our people, our phone cameras. Tap a video for sound.</p>
+            <h2>{labels.reelsTitle}</h2>
+            <p>{labels.reelsText}</p>
+            <Buttons place="reels" />
           </div>
           {reels.map((r) => (
             <figure key={r.link || r.name} className={styles.card}>
@@ -36,7 +38,7 @@ export default function Reels() {
               </figcaption>
             </figure>
           ))}
-          <a className={styles.more} href={contact.instagram} target="_blank" rel="noreferrer">See more on Instagram</a>
+          <a className={styles.more} href={contact.instagram} target="_blank" rel="noreferrer">{labels.reelsMore}</a>
         </div>
       </div>
     </section>

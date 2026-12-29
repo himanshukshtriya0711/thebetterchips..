@@ -20,10 +20,10 @@
 }
 
 .face { position: relative; height: 100%; padding: clamp(100px, 15svh, 160px) var(--gutter) 0; background: var(--yellow); color: var(--black); overflow: hidden; }
-.panel:nth-child(1) .face { background: #0f5a43; color: var(--cream); }
-.panel:nth-child(2) .face { background: var(--cream); }
-.panel:nth-child(3) .face { background: #5c1a0b; color: var(--cream); }
-.panel:nth-child(4) .face { background: var(--yellow); }
+.panel:nth-child(4n+1) .face { background: #0f5a43; color: var(--cream); }
+.panel:nth-child(4n+2) .face { background: var(--cream); }
+.panel:nth-child(4n+3) .face { background: #5c1a0b; color: var(--cream); }
+.panel:nth-child(4n) .face { background: var(--yellow); }
 .face h2 { position: relative; z-index: 1; font-size: min(13.5vw, 25svh); line-height: 0.86; max-width: 6em; }
 .face p { position: relative; z-index: 1; margin-top: 1.4rem; max-width: 24em; font-size: clamp(1.15rem, 1.7vw, 1.6rem); font-weight: 600; line-height: 1.4; }
 /* More to read: the first line stays large, the rest is smaller and keeps clear of the photo */
@@ -35,7 +35,6 @@
 .face[data-long="most"] p:first-of-type { margin-top: 1.2em; }
 .face img { position: absolute; height: auto; }
 .banana { right: 3vw; bottom: 9svh; width: min(56vw, 104svh); rotate: -6deg; }
-.pile { right: 0; bottom: 5svh; width: min(70vw, 118svh); }
 /* The back of a pack under a magnifying glass. --x and --y: what the glass looks at, across and down the pack */
 .back { position: absolute; right: 8vw; bottom: -6svh; width: min(31vw, 57svh); rotate: 4deg; container-type: inline-size; filter: drop-shadow(-1.2vw 1.4vw 1.6vw rgb(60 25 0 / 0.35)); }
 .face .back img { position: static; display: block; width: 100%; }
@@ -52,7 +51,7 @@
 .face .packs img:nth-child(2) { left: 12.5%; bottom: 0; width: 33%; rotate: -17deg; transform-origin: 50% 100%; z-index: 0; }
 .face .packs img:nth-child(3) { left: 54.5%; bottom: 0; width: 33%; rotate: 17deg; transform-origin: 50% 100%; z-index: 0; }
 .face[data-long] .banana { width: min(53vw, 98svh); }
-.pack { right: 4.5vw; bottom: -5svh; width: min(26vw, 44svh); rotate: 5deg; }
+.pack { right: 7vw; bottom: -9svh; width: min(31vw, 57svh); rotate: 5deg; }
 
 @media (max-width: 900px) {
   .face h2 { font-size: 19vw; }
@@ -67,13 +66,13 @@
   .face[data-title] h2 { max-width: none; font-size: min(12.4vw, 9svh); }
   .face[data-title] p { max-width: none; }
   .kadhai { right: 4vw; bottom: 2svh; width: min(92vw, 50svh); }
-  .pile { width: 100vw; right: -4vw; bottom: 8svh; }
   .banana { width: 92vw; right: 4vw; bottom: 14svh; }
   .pack { width: min(64vw, 34svh); right: 10vw; }
 }
 @media (max-width: 900px) and (max-height: 720px) {
   .face[data-title] { padding-top: 92px; }
   .face[data-title] p, .face[data-title] p + p { font-size: 0.875rem; }
+  .pack { bottom: -28svh; }
   .kadhai { bottom: -7svh; width: min(84vw, 42svh); }
 }
 @media (prefers-reduced-motion: reduce) {

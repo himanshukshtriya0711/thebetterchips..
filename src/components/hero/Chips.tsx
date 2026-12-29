@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { type Draw, createChips, type Turn } from "./chipModel";
+import { fit, whenCalm } from "../phone";
+import { placeOf } from "../place";
 import { play } from "../sound";
 import { crunch } from "./crunch";
 import { clamp01, ramp, smooth, SNAP } from "./timing";
@@ -38,10 +40,10 @@ export default function ChipRing() {
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const far = behind.current!, near = front.current!, intro = near.parentElement!, packs = intro.querySelector<HTMLElement>("[data-packs]")!;
+    const far = behind.current!, near = front.current!, intro = near.parentElement!, packs = intro.querySelector<HTMLElement>("[data-packs]")!, hero = intro.closest("section")!;
     const chips = Array.from({ length: CHIPS }, (_, i) => makeChip(i));
-    let views: NonNullable<ReturnType<typeof createChips>>[] = [];
-    let dead = false, openAt = 0, clock = 0, h = 1, hubX = 0, hubY = 0, reachX = 1, reachZ = 1, count = 0;
+    let views: NonNullable<Awaited<ReturnType<typeof createChips>>>[] = [];
+    let dead = false, opened = false, openAt = 0, clock = 0, h = 1, hubX = 0, hubY = 0, reachX = 1, reachZ = 1, count = 0;
     const places = chips.map(() => ({ x: 0, y: 0, z: 0, turn: NONE }));
 
     const measure = () => {
@@ -53,13 +55,19 @@ export default function ChipRing() {
       for (const v of views) v.resize(intro.clientWidth, intro.clientHeight, hubX, hubY);
     };
 
-    const skin = Object.assign(new Image(), { src: "/img/real/chip-strips.webp" });
-    skin.decode().then(() => {
+    // They burst out once the curtain is open and they are ready, whichever comes last
+    const begin = () => { if (!opened || !views.length) return; openAt = clock + 0.35; for (const c of chips) c.born = openAt; };
+    (async () => {
+      await whenCalm(500);
+      const skin = Object.assign(new Image(), { src: fit("/img/real/chip-strips.webp", 640) });
+      await skin.decode();
       if (dead) return;
-      const made = [far, near].map((c) => createChips(c, skin));
-      if (made[0] && made[1]) views = [made[0], made[1]];
+      const made = [await createChips(far, skin), await createChips(near, skin)];
+      if (dead || !made[0] || !made[1]) return;
+      views = [made[0], made[1]];
       measure();
-    }).catch(console.error);
+      begin();
+    })().catch(console.error);
 
     const whole = (c: Chip) => !c.snap && c.long > 0.2 && clock - c.born > 0.5;
     const nearest = () => chips.reduce((best, c, i) => (whole(c) && (best < 0 || places[i].z > places[best].z) ? i : best), -1);
@@ -77,7 +85,7 @@ export default function ChipRing() {
       chips.forEach((c, i) => { if (places[i].z > 0 && whole(c) && Math.hypot(places[i].x - x, places[i].y - y) < Math.max(26, c.long * h * 0.36) && (hit < 0 || places[i].z > places[hit].z)) hit = i; });
       if (hit >= 0) window.dispatchEvent(new CustomEvent("tbc:snap", { detail: hit }));
     };
-    const start = () => { openAt = clock + 0.35; for (const c of chips) c.born = openAt; };
+    const start = () => { opened = true; begin(); };
 
     const draw = (view: number, d: Partial<Draw> & Pick<Draw, "x" | "y" | "z" | "long" | "wide" | "curl" | "twist" | "turn" | "seed" | "row">) =>
       views[view].draw({ part: 0, tear: NONE, dx: 0, dy: 0, dz: 0, ...d });
@@ -115,7 +123,7 @@ export default function ChipRing() {
 
     const tick = (_: number, delta: number) => {
       clock += Math.min(delta, 100) / 1000;
-      if (!views.length || !openAt || !near.checkVisibility({ visibilityProperty: true }) || near.getBoundingClientRect().bottom < 0) return;
+      if (!views.length || !openAt || intro.style.visibility === "hidden" || placeOf(hero).bottom < 0) return;
       for (const v of views) v.clear();
       chips.forEach((c, i) => {
         if (c.snap) return broken(c, i);
@@ -164,7 +172,7 @@ export default function ChipRing() {
   );
 }
 
-export function SnapButton() {
+export function SnapButton({ text }: { text: string }) {
   const [snapped, setSnapped] = useState(0);
   useEffect(() => {
     const heard = () => { play(crunch, SNAP); window.setTimeout(() => setSnapped((n) => n + 1), SNAP * 1000); };
@@ -173,7 +181,7 @@ export function SnapButton() {
   }, []);
   return (
     <div className={styles.snap}>
-      <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("tbc:snap"))}>{snapped ? "Snap another" : "Snap a chip"}</button>
+      <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("tbc:snap"))}>{snapped ? "Snap another" : text}</button>
       <p aria-live="polite">{snapped > 0 && `${snapped} ${snapped === 1 ? "chip" : "chips"} snapped`}</p>
     </div>
   );

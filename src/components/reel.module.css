@@ -1,9 +1,12 @@
-.reel { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #000; color: inherit; font: inherit; text-align: left; }
+.reel { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #000 linear-gradient(100deg, #1d1a18 35%, #3a342f 50%, #1d1a18 65%) 0 0 / 300% 100%; animation: sheen 1.6s linear 8; color: inherit; font: inherit; text-align: left; }
+/* A slow shine until the picture is there */
+@keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .reel { animation: none; } }
 button.reel { cursor: pointer; }
 .reel video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sound { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); color: var(--black); transition: scale 0.2s; }
 .reel:hover .sound { scale: 1.12; }
 .reel[aria-pressed="true"] .sound { background: var(--cream); }
 /* Header, a 4:5 video and the row of icons; the likes and comments below are cut off */
-.instagram.instagram { aspect-ratio: auto; background: #fff; container-type: inline-size; }
+.instagram.instagram { aspect-ratio: auto; background-color: #fff; background-image: linear-gradient(100deg, #f1ece4 35%, #fff 50%, #f1ece4 65%); container-type: inline-size; }
 .instagram iframe { display: block; width: 100%; height: calc(125cqw + 139px); border: 0; }

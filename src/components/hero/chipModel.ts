@@ -1,5 +1,7 @@
 // One long banana chip: a flat, curled and twisted strip with real thickness, skinned with a photo of our own chips.
 // It can be drawn whole or as one of its two halves. Plain WebGL2, one mesh for every chip and crumb.
+import { linked, onPhone } from "../phone";
+
 const ALONG = 44, ROUND = 14;
 
 const VERT = `#version 300 es
@@ -75,7 +77,7 @@ function matrix([yaw, pitch, roll]: Turn, to: Float32Array) {
 }
 
 /** Returns null when WebGL is not available. */
-export function createChips(canvas: HTMLCanvasElement, skin: HTMLImageElement) {
+export async function createChips(canvas: HTMLCanvasElement, skin: HTMLImageElement) {
   const gl = canvas.getContext("webgl2", { antialias: true });
   if (!gl) return null;
   const program = gl.createProgram();
@@ -86,10 +88,7 @@ export function createChips(canvas: HTMLCanvasElement, skin: HTMLImageElement) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error(gl.getProgramInfoLog(program));
-    return null;
-  }
+  if (!(await linked(gl, program))) return null;
   gl.useProgram(program);
   const points: number[] = [], index: number[] = [];
   for (let i = 0; i <= ALONG; i++) for (let j = 0; j <= ROUND; j++) points.push(i / ALONG, j / ROUND);
@@ -116,7 +115,7 @@ export function createChips(canvas: HTMLCanvasElement, skin: HTMLImageElement) {
   const m = new Float32Array(9);
   return {
     resize(width: number, height: number, hubX: number, hubY: number) {
-      const sharp = Math.min(devicePixelRatio, 1.5);
+      const sharp = Math.min(devicePixelRatio, onPhone() ? 1.25 : 1.5);
       canvas.width = Math.round(width * sharp);
       canvas.height = Math.round(height * sharp);
       gl.viewport(0, 0, canvas.width, canvas.height);

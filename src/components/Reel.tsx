@@ -7,6 +7,7 @@ import styles from "./reel.module.css";
 export default function Reel({ name, label, sound = true, className = "" }: { name: string; label: string; sound?: boolean; className?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [loud, setLoud] = useState(false);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const el = video.current!;
@@ -21,6 +22,9 @@ export default function Reel({ name, label, sound = true, className = "" }: { na
       }
     }, { threshold: 0.35 });
     io.observe(el);
+    // Browsers load the still picture of every video at once, so it is only named when the reader gets close
+    const soon = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { setNear(true); soon.disconnect(); } }, { rootMargin: "120% 60%" });
+    soon.observe(el);
     // Only one clip talks at a time
     const hush = (e: Event) => {
       if ((e as CustomEvent).detail === el) return;
@@ -28,7 +32,7 @@ export default function Reel({ name, label, sound = true, className = "" }: { na
       setLoud(false);
     };
     window.addEventListener("tbc:sound", hush);
-    return () => { io.disconnect(); window.removeEventListener("tbc:sound", hush); };
+    return () => { io.disconnect(); soon.disconnect(); window.removeEventListener("tbc:sound", hush); };
   }, []);
 
   const toggle = () => {
@@ -43,7 +47,7 @@ export default function Reel({ name, label, sound = true, className = "" }: { na
     el.play().catch(() => {});
   };
 
-  const clip = <video ref={video} src={`/video/${name}.mp4`} poster={`/video/${name}.webp`} muted loop playsInline preload="none" aria-label={sound ? undefined : label} />;
+  const clip = <video ref={video} src={`/video/${name}.mp4`} poster={near ? `/video/${name}.webp` : undefined} muted loop playsInline preload="none" aria-label={sound ? undefined : label} />;
   if (!sound) return <div className={`${styles.reel} ${className}`}>{clip}</div>;
   return (
     <button type="button" className={`${styles.reel} ${className}`} onClick={toggle} aria-pressed={loud} aria-label={`${label}. Sound ${loud ? "on" : "off"}`}>

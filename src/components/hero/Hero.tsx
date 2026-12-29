@@ -5,7 +5,10 @@ import Link from "next/link";
 import gsap from "gsap";
 import Lenis from "lenis";
 import Burst from "../Burst";
+import Buttons from "../Buttons";
 import Preloader from "../Preloader";
+import { whenCalm } from "../phone";
+import { noteScroll, placeOf } from "../place";
 import { useSite } from "../SiteContext";
 import ChipRing, { SnapButton } from "./Chips";
 import Packs from "./PackTurn";
@@ -14,7 +17,7 @@ import { END, OUTRO_AT, ramp, smooth, TIMING } from "./timing";
 import styles from "./hero.module.css";
 
 export default function Hero() {
-  const { hero, flavours } = useSite(), pack = flavours[0].image;
+  const { hero, flavours, labels } = useSite(), pack = flavours[0].image;
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -29,11 +32,12 @@ export default function Hero() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let scene: PhotoScene | undefined;
     let dead = false;
-    let last = -1;
+    let last = -1, high = 1;
     const lenis = still ? undefined : new Lenis({ lerp: 0.09, anchors: { offset: 0 } });
     lenis?.stop();
 
     const measure = () => {
+      high = view.clientHeight || 1;
       const words = outro.current!.lastElementChild as HTMLElement;
       const size = scene?.resize(view.clientWidth, view.clientHeight, words.offsetTop + words.offsetHeight);
       if (size) {
@@ -66,9 +70,9 @@ export default function Hero() {
     const tick = (time: number) => {
       if (!back.current) return; // leaving the page
       lenis?.raf(time * 1000);
-      const h = view.clientHeight || 1;
-      const p = still ? END : Math.min(END, Math.max(0, -root.getBoundingClientRect().top / h));
-      if (root.getBoundingClientRect().bottom < 0) return;
+      noteScroll();
+      const { top, bottom } = placeOf(root), p = still ? END : Math.min(END, Math.max(0, -top / high));
+      if (bottom < 0) return;
       // Whole ingredients drift, so keep drawing until they are chopped
       const drifting = !still && p > TIMING.enter && p < TIMING.cut + 0.1;
       if (p === last && !drifting) return;
@@ -79,10 +83,9 @@ export default function Hero() {
 
     (async () => {
       try {
-        const [made] = await Promise.all([
-          createPhotoScene(canvas.current!, pack, (done) => { if (!dead) setLoaded(0.1 + done * 0.8); }),
-          document.fonts.ready,
-        ]);
+        await whenCalm(1600);
+        if (dead) return;
+        const made = await createPhotoScene(canvas.current!, pack);
         if (dead) return;
         scene = made;
         measure();
@@ -90,8 +93,13 @@ export default function Hero() {
         // Without the photos the headline and words still work
         console.error(error);
       }
-      if (!dead) setLoaded(1);
     })();
+    // Open as soon as the first screen is complete: the letters and the packs. The rest loads behind it.
+    const first = [document.fonts.ready, ...[...intro.current!.querySelectorAll("img")].map((i) => i.decode().catch(() => {}))];
+    let done = 0;
+    for (const one of first) one.then(() => { done++; if (!dead) setLoaded(done === first.length ? 1 : 0.1 + (0.8 * done) / first.length); });
+    // A slow picture must not keep anyone waiting
+    const enough = window.setTimeout(() => setLoaded(1), 6000);
 
     const opened = () => lenis?.start();
     window.addEventListener("tbc:open", opened);
@@ -101,6 +109,7 @@ export default function Hero() {
     gsap.ticker.lagSmoothing(0);
     return () => {
       dead = true;
+      window.clearTimeout(enough);
       window.removeEventListener("tbc:open", opened);
       observer.disconnect();
       gsap.ticker.remove(tick);
@@ -120,7 +129,8 @@ export default function Hero() {
             <div className={styles.words}>
               <h1>{hero.title}</h1>
               <p>{hero.text}</p>
-              <SnapButton />
+              <SnapButton text={labels.snap} />
+              <Buttons place="hero" />
             </div>
             <Packs />
             <ChipRing />
@@ -131,7 +141,7 @@ export default function Hero() {
             <div className={styles.say}>
               <h2>{hero.endTitle}</h2>
               <p>{hero.endText}</p>
-              <Link href="/products">Choose your flavour</Link>
+              <Link href="/products">{labels.flavour}</Link>
             </div>
           </div>
 

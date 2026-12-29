@@ -1,4 +1,5 @@
 import { hasDb } from "@/server/db";
+import { slowDown, smallJson, tooMany } from "@/server/limit";
 import { addOrder, newReceipt } from "@/server/orders";
 import { isTest, razorpay, razorpayKey } from "@/server/razorpay";
 import { getSite } from "@/server/site";
@@ -6,7 +7,8 @@ import { billFor, checkCart, checkCustomer, describe, goneFrom, linesOf, priceOf
 
 /** Creates a Razorpay order and saves it. The customer's details also travel in its notes, so it can be read in the Razorpay dashboard. */
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null);
+  if (await tooMany("checkout", 30, 10)) return slowDown(10);
+  const body = await smallJson(request);
   const { customer, errors } = checkCustomer(body?.customer);
   const cart = checkCart(body?.cart);
   if (!cart || Object.keys(errors).length) return Response.json({ error: "invalid", errors }, { status: 400 });

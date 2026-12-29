@@ -1,11 +1,16 @@
 import "server-only";
 import { createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { io } from "next/cache";
 import { query } from "./db";
+import { tooMany, visitor } from "./limit";
 
-const COOKIE = "tbc-admin";
+const LIVE = process.env.NODE_ENV === "production";
+// With "__Host-" the browser itself insists on https, on this exact domain and on the whole site
+const COOKIE = LIVE ? "__Host-tbc-admin" : "tbc-admin";
+/** Scripts can't read it, other sites can't send it, and it only travels over https. */
+const SAFE = { httpOnly: true, sameSite: "strict", secure: LIVE, path: "/", priority: "high" } as const;
 const DAYS = 7;
 const MIN_LENGTH = 10;
 
@@ -36,7 +41,9 @@ export async function requireAdmin() {
 export async function logIn(typed: string): Promise<string | undefined> {
   const secret = password();
   if (!secret) return "The admin password isn’t set up yet.";
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  // Counts before looking at the password, so a burst of tries at the same moment is stopped too
+  if (await tooMany("login", 20, 15)) return "Too many wrong tries. Wait 15 minutes, then try again.";
+  const ip = await visitor();
   // Per address, and in total for someone who switches addresses
   const [{ mine, all }] = await query<{ mine: number; all: number }>(
     "select (count(*) filter (where ip = $1))::int as mine, count(*)::int as all from logins where at > now() - interval '15 minutes'", [ip]);
@@ -47,11 +54,10 @@ export async function logIn(typed: string): Promise<string | undefined> {
     return "That password isn’t right.";
   }
   const until = `${Date.now() + DAYS * 864e5}`;
-  (await cookies()).set(COOKIE, `${until}.${sign(until, secret)}`, {
-    httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: DAYS * 86400,
-  });
+  (await cookies()).set(COOKIE, `${until}.${sign(until, secret)}`, { ...SAFE, maxAge: DAYS * 86400 });
 }
 
 export async function logOut() {
-  (await cookies()).delete(COOKIE);
+  // Browsers only clear a "__Host-" cookie when the same safety flags come along
+  (await cookies()).set(COOKIE, "", { ...SAFE, maxAge: 0 });
 }

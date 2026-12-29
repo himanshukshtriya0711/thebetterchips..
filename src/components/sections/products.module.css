@@ -1,7 +1,7 @@
 .products { padding: clamp(100px, 15vh, 160px) var(--gutter) clamp(80px, 13vh, 140px); background: var(--yellow); color: var(--black); overflow-x: clip; }
 .products h2 { font-size: clamp(2.8rem, 5.6vw, 5rem); }
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 30px; max-width: 1240px; margin-inline: auto; }
-.head a { padding-bottom: 0.2em; font-size: 1.2rem; font-weight: 600; text-underline-offset: 0.2em; }
+.head a { padding-block: 0.45em 0.35em; font-size: 1.2rem; font-weight: 600; text-underline-offset: 0.2em; }
 
 /* The cards start as one deck in the middle and are dealt out when they come into view */
 .list { --gap: clamp(16px, 1.8vw, 26px); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); max-width: 1240px; margin: clamp(28px, 5vh, 48px) auto 0; list-style: none; }
@@ -29,7 +29,8 @@
 
 .banner { padding: 0.42em 0.4em 0.36em; border-radius: 16px 16px 0 0; background: var(--black); color: var(--yellow); font-family: var(--font-display); font-size: 1.35rem; line-height: 1; text-align: center; }
 
-.banner a { text-decoration: none; }
+.banner a { position: relative; text-decoration: none; }
+.banner a::after { content: ""; position: absolute; inset: -11px -8px; }
 .scene { position: relative; display: block; aspect-ratio: 1 / 0.5; overflow: hidden; container-type: inline-size; isolation: isolate; }
 .amdavadi .scene { background: radial-gradient(circle at 50% 42%, #ffb531, #ef7d0c 78%); }
 .peri .scene { background: radial-gradient(circle at 50% 42%, #ee4b2b, #a81a08 78%); }

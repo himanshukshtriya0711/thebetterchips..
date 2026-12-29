@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import type { Flavour, Theme } from "@/content";
+import { onPhone, whenCalm } from "../phone";
+import { placeOf } from "../place";
 import { useSite } from "../SiteContext";
 import { createPack, DROPS } from "./packModel";
 import { SNAP } from "./timing";
@@ -25,7 +27,8 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = slot.current!, view = canvas.current!;
+    const el = slot.current!, view = canvas.current!, photo = el.querySelector("img")!;
+    const intro = el.closest<HTMLElement>("[data-packs]")!.parentElement!, hero = el.closest("section")!;
     let model: Awaited<ReturnType<typeof createPack>> = null;
     let dead = false, open = false, aimed = false, inside = false, width = 0, closing = 0, opening = 0;
     const aim = { x: 0, y: 0 };
@@ -34,7 +37,9 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
     const now = { x: -1.25, y: 0.1 }, speed = { x: 0, y: 0 };
 
     const size = () => model?.resize(el.clientHeight * ROOM);
-    createPack(view, flavour.image, "/img/pack-inside.webp", ROOM, SPICE[flavour.theme], () => !dead).then((made) => {
+    // Asked for now: later the curtain would already be open
+    const calm = whenCalm(2500);
+    whenCalm(900 + Math.abs(place) * 300).then(() => (dead ? null : createPack(view, onPhone() ? photo.currentSrc || flavour.image : flavour.image, "/img/pack-inside.webp", ROOM, SPICE[flavour.theme], () => !dead, calm))).then((made) => {
       if (dead) return;
       model = made;
       size();
@@ -68,7 +73,7 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
     const start = () => { opening = window.setTimeout(() => { open = true; }, Math.abs(place) * 160); };
 
     const tick = (time: number, delta: number) => {
-      if (!open || !el.checkVisibility({ visibilityProperty: true }) || el.getBoundingClientRect().bottom < 0) return;
+      if (!open || intro.style.visibility === "hidden" || placeOf(hero).bottom < 0) return;
       const calm = inside ? 0.16 : 1;
       // The outer packs face the middle a little
       const tx = aimed ? aim.x * 0.72 * calm : Math.sin(time * 0.9 - place * 0.7) * (place ? 0.22 : 0.34) - place * 0.12;
@@ -127,7 +132,8 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
 
   return (
     <div ref={slot} className={styles.turn} data-pack data-out-of-stock={flavour.soldOut || undefined} style={{ "--place": place, "--layer": 10 - Math.round(Math.abs(place) * 2) } as React.CSSProperties}>
-      <Image src={flavour.image} alt={`${flavour.name} banana chips pack`} width={836} height={1280} sizes="(max-aspect-ratio: 1/1) 48vw, 22vw" loading="eager" />
+      {/* Behind the curtain at first, so the scripts that open it go before */}
+      <Image src={flavour.image} alt={`${flavour.name} banana chips pack`} width={836} height={1280} sizes="(max-aspect-ratio: 1/1) 48vw, 22vw" loading="eager" fetchPriority="low" />
       <canvas ref={canvas} aria-hidden="true" />
       {flavour.soldOut && <strong className={styles.gone}>Out of stock</strong>}
       <Link href={`/products/${flavour.slug}`}>{flavour.name}</Link>

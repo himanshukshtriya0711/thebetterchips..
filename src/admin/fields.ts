@@ -1,23 +1,25 @@
-import { type Section, THEMES } from "@/content";
+import { LOOKS, PLACES, type Section, THEMES } from "@/content";
 
 /** What can be edited, and how. The admin forms are drawn from this and the server checks every save against it. */
-type Check = "email" | "phone" | "url" | "google" | "instagram";
+type Check = "email" | "phone" | "url" | "google" | "instagram" | "link";
 export type Shape =
   | { kind: "text" | "area"; max: number; optional?: boolean; check?: Check }
   | { kind: "price"; min: number }
   /** Decimals. While typing it is text; saved it is a number, or null when empty. */
   | { kind: "number"; optional?: boolean }
   | { kind: "select"; options: Record<string, string> }
-  | { kind: "switch" }
+  /** `on`: how a new row starts. */
+  | { kind: "switch"; on?: boolean }
   | { kind: "lines"; max: number; check?: Check }
-  | { kind: "image"; use: "pack" | "cutout" | "wide" | "share" }
+  | { kind: "image"; use: "pack" | "cutout" | "wide" | "share"; optional?: boolean }
   | { kind: "group"; fields: Field[]; preview?: boolean }
   /**
    * `fixed` lists keep their length, because the page is designed around it. `name` is the key shown as heading.
    * `keep`: keys that travel along but aren't edited. `needs`: at least one of these must be filled.
+   * `empty`: the list may have nothing in it.
    * `newest`: new ones go on top, and past `max` the oldest drop off.
    */
-  | { kind: "rows"; item: Extract<Shape, { kind: "group" }>; name: string; fixed?: boolean; one?: string; max?: number; newest?: boolean; keep?: string[]; needs?: [string, string] };
+  | { kind: "rows"; item: Extract<Shape, { kind: "group" }>; name: string; fixed?: boolean; empty?: boolean; one?: string; max?: number; newest?: boolean; keep?: string[]; needs?: [string, string] };
 export type Field = { key: string; label: string; help?: string; shape: Shape };
 
 const text = (key: string, label: string, max = 80, more: { optional?: boolean; check?: Check; help?: string } = {}): Field =>
@@ -110,15 +112,18 @@ export const SECTIONS: Record<Section, { tab: "products" | "content" | "seo"; ti
   },
   products: { tab: "content", title: "Products", shape: group(text("title", "Headline on the home page", 50), text("lead", "Intro on the products page", 160)) },
   story: { tab: "content", title: "Why TBC", shape: group(text("title", "Headline", 60), area("text", "Story", 320), text("link", "Instagram video", 200, { optional: true, check: "instagram", help: "Paste the link of a reel to replace the video here. Empty shows the first one again." })) },
-  beliefs: { tab: "content", title: "Four promises", shape: { kind: "rows", fixed: true, name: "title", item: group(text("title", "Title", 40), area("text", "Text", 1000, { help: "Start a new line for a smaller paragraph. A short last line is shown in bold." }), { key: "src", label: "Photo", help: "Cut out, with a transparent background. The second one is seen through a magnifying glass, so use a tall, sharp photo of the back of a pack. The third one shows your first three packs in a kadhai, until you put another photo there. The last promise always shows your first pack instead.", shape: { kind: "image", use: "cutout" } }) } },
-  steps: { tab: "content", title: "From farm to pack", shape: { kind: "rows", fixed: true, name: "title", item: group(text("title", "Title", 32), area("text", "Text", 140)) } },
+  beliefs: { tab: "content", title: "Promises", help: "Full screens that are sliced open one after the other. Three to five read best.", shape: { kind: "rows", name: "title", one: "promise", max: 6, item: group(text("title", "Title", 40), area("text", "Text", 1000, { help: "Start a new line for a smaller paragraph. A short last line is shown in bold." }), { key: "image", label: "Picture", help: "The packs come from your flavours. The other two use the photo below.", shape: { kind: "select", options: LOOKS } }, { key: "src", label: "Photo", help: "Cut out, with a transparent background. For the magnifying glass, use a tall, sharp photo of the back of a pack.", shape: { kind: "image", use: "cutout", optional: true } }) } },
+  steps: { tab: "content", title: "From farm to pack", help: "Always four steps, because the 3D scene has four: growing, cutting, frying and packing.", shape: { kind: "rows", fixed: true, name: "title", item: group(text("title", "Title", 32), area("text", "Text", 140)) } },
   label: { tab: "content", title: "Ingredient list banner", shape: group(text("title", "Headline", 60), area("text", "Text", 160), { key: "image", label: "Photo", help: "Wide, with the chips on the right", shape: { kind: "image", use: "wide" } }) },
   roots: {
     tab: "content",
     title: "Uttar Pradesh",
     shape: group(
-      text("title", "Headline", 50), area("text", "Text"), area("mission", "Mission", 260),
-      { key: "values", label: "Values", shape: { kind: "rows", fixed: true, name: "title", item: pair } },
+      text("title", "Headline", 50), text("tagline", "Second line", 60),
+      area("text", "Story", 1500, { help: "Start a new line for a new paragraph. A paragraph under 60 letters is shown large. Put ** before and after words to make them bold." }),
+      area("mission", "Mission", 260), area("growth", "After the mission", 400), text("valuesTitle", "Values headline", 40),
+      { key: "values", label: "Values", shape: { kind: "rows", name: "title", one: "value", max: 10, item: pair } },
+      area("closing", "Closing line", 200),
     ),
   },
   reels: {
@@ -132,6 +137,28 @@ export const SECTIONS: Record<Section, { tab: "products" | "content" | "seo"; ti
         text("title", "Title", 40, { optional: true }), text("text", "Caption", 70, { optional: true }),
       ),
     },
+  },
+  buttons: {
+    tab: "content",
+    title: "Your own buttons",
+    help: "Make a button, choose where it goes and what it opens. Buttons in the same place stand next to each other.",
+    shape: {
+      kind: "rows", name: "text", one: "button", max: 20, empty: true,
+      item: group(
+        text("text", "Words on the button", 40),
+        text("link", "Opens", 300, { check: "link", help: "A full link (https://…), a page of this site (/products, /cart), a part of the home page (#reels, #questions), an email address or a phone number" }),
+        { key: "place", label: "Where", shape: { kind: "select", options: PLACES } },
+        { key: "shown", label: "Show it on the site", shape: { kind: "switch", on: true } },
+      ),
+    },
+  },
+  labels: {
+    tab: "content",
+    title: "Fixed buttons and small headings",
+    shape: group(
+      text("snap", "Button that breaks a chip", 24), text("flavour", "Button after the chopping", 30), text("allProducts", "Link next to the products headline", 30), text("inside", "Button on the ingredient list banner", 30),
+      text("reelsTitle", "Videos headline", 40), text("reelsText", "Line above the videos", 120), text("reelsMore", "Link after the videos", 40), text("footer", "Line at the bottom of every page", 60),
+    ),
   },
   bulk: {
     tab: "content",
@@ -189,6 +216,13 @@ function checked(value: string, check?: Check): [string, string?] {
     const post = /^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]{5,40})(?:[/?#]|$)/.exec(value);
     return post ? [`https://www.instagram.com/${post[1] === "p" ? "p" : "reel"}/${post[2]}/`] : [value, "Paste the link of one Instagram video, such as https://www.instagram.com/reel/…"];
   }
+  if (check === "link") {
+    if (/^[^\s@/:?&]+@[^\s@/?&]+\.[^\s@/?&]{2,}$/.test(value)) return [`mailto:${value}`];
+    if (/^\+?[\d ]{8,18}$/.test(value)) return [`tel:${value.replace(/ /g, "")}`];
+    const full = /^www\./.test(value) ? `https://${value}` : value;
+    // Only these beginnings: "javascript:" and the like must never become a button
+    return [full, /^(\/(?!\/)[^\s"<>\\]*|#[\w-]+|https:\/\/[^\s/"<>]+\.[^\s"<>]+|mailto:[^\s"<>]+@[^\s"<>]+|tel:\+?\d{8,15})$/.test(full) ? undefined : "Enter a link such as https://…, /products or #reels, an email address or a phone number"];
+  }
   const link = value.replace(/\/+$/, "");
   return [link, /^https:\/\/[^\s/"<>]+\.[^\s"<>]+$/.test(link) ? undefined : "Enter a full link that starts with https://"];
 }
@@ -232,6 +266,7 @@ export function clean(shape: Shape, raw: unknown, base: unknown, path = "", erro
       return done(value, value.map((l) => checked(l, shape.check)[1]).find(Boolean));
     }
     case "image":
+      if (!raw && shape.optional) return done("");
       return typeof raw === "string" && /^\/(img|media)\/[\w-]+(\/[\w-]+)*(\.\w+)?$/.test(raw) ? done(raw) : done(base, raw === undefined ? undefined : raw ? "Choose the picture again" : "Choose a picture");
     case "group": {
       const from = isRecord(raw) ? raw : {}, kept = isRecord(base) ? base : {};
@@ -241,7 +276,7 @@ export function clean(shape: Shape, raw: unknown, base: unknown, path = "", erro
       const kept = Array.isArray(base) ? base : [], from = Array.isArray(raw) ? raw : kept;
       if (shape.fixed) return done(kept.map((b, i) => clean(shape.item, from[i], b, at(i), errors).value));
       const max = shape.max ?? ROWS_MAX;
-      if (!from.length) return done(from, "Add at least one");
+      if (!from.length) return done(from, shape.empty ? undefined : "Add at least one");
       if (from.length > max && !shape.newest) return done(from.slice(0, max), `Use at most ${max}`);
       return done(from.slice(0, max).map((r, i) => {
         const row = isRecord(r) ? r : {};
@@ -258,7 +293,7 @@ export function clean(shape: Shape, raw: unknown, base: unknown, path = "", erro
 export const blank = (shape: Shape): unknown =>
   shape.kind === "group" ? Object.fromEntries(shape.fields.map((f) => [f.key, blank(f.shape)]))
     : shape.kind === "rows" || shape.kind === "lines" ? []
-      : shape.kind === "switch" ? false
+      : shape.kind === "switch" ? shape.on === true
         : shape.kind === "price" || shape.kind === "number" ? null
           : shape.kind === "select" ? Object.keys(shape.options)[0]
           : "";

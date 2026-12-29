@@ -70,6 +70,7 @@ export default function CheckoutView() {
       const order = await res.json();
       if (order.error === "invalid") { setBusy(false); return setErrors(order.errors); }
       if (order.error === "changed") { router.refresh(); return stop("A price or our stock changed just now. No money was taken. Check the order below, then pay again."); }
+      if (order.error === "busy") return stop("Too many tries in a short time. No money was taken. Wait ten minutes, then pay again, or send us the order.", customer);
       if (order.error === "unavailable") return stop("Online payment isn’t switched on yet.", customer);
       if (!res.ok) return stop("The payment page didn’t open. No money was taken. Try again in a minute.");
       await loadRazorpay();
