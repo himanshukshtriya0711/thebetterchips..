@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import type { Flavour, Theme } from "@/content";
+import { isOpen, onOpen } from "../curtain";
 import { onPhone, whenCalm } from "../phone";
 import { placeOf } from "../place";
 import { useSite } from "../SiteContext";
@@ -104,7 +105,7 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
     const observer = new ResizeObserver(size);
     observer.observe(el);
     view.addEventListener("webglcontextlost", lost);
-    window.addEventListener("tbc:open", start);
+    const forget = onOpen(start);
     window.addEventListener("tbc:snap", flinch);
     window.addEventListener("pointermove", point, { passive: true });
     window.addEventListener("pointerdown", point, { passive: true });
@@ -118,7 +119,9 @@ function PackTurn({ flavour, place }: { flavour: Flavour; place: number }) {
       window.clearTimeout(opening);
       observer.disconnect();
       view.removeEventListener("webglcontextlost", lost);
-      window.removeEventListener("tbc:open", start);
+      forget();
+      // The photo stands in until the model is made again
+      el.dataset.solid = "false";
       window.removeEventListener("tbc:snap", flinch);
       window.removeEventListener("pointermove", point);
       window.removeEventListener("pointerdown", point);
@@ -155,10 +158,9 @@ export default function Packs() {
   useEffect(() => {
     const el = trio.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    el.dataset.out = "false";
+    if (!isOpen()) el.dataset.out = "false";
     const out = () => { el.dataset.out = "true"; };
-    window.addEventListener("tbc:open", out);
-    return () => window.removeEventListener("tbc:open", out);
+    return onOpen(out);
   }, []);
   return (
     <div ref={trio} data-packs className={styles.trio} style={{ "--wide": 0.57 + 0.56 * (packs.length - 1) } as React.CSSProperties}>

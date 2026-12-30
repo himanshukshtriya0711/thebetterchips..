@@ -29,6 +29,7 @@ Read this before testing. Rerun only what a change can affect, plus anything lis
 | Structured data, llms.txt, manifest, icons | Pass: present and readable. Not run through Google's own test | 2026-12-29 | `src/app/page.tsx`, `src/app/products/`, `llms.txt/route.ts`, `JsonLd.tsx` |
 | Customer flow with test prices, WhatsApp order, cart counters | Pass, after all of the above | 2026-12-29 | `src/components/shop/`, `src/shop.ts`, `src/app/api/` |
 | Error pages (`error.tsx`, `global-error.tsx`), upload limit | Never tested | | |
+| Going back and forward, 12 routes between home, products, cart, an unknown page and another site: the page scrolls, the packs, chips and process scene come back, video sound stops when leaving. 390 and 1366 px | Pass. Before the fix, going back to the home page left the scroll locked | 2026-12-30 | `curtain.ts`, `Preloader.tsx`, `src/components/hero/`, `Process.tsx`, `processScene.ts`, `Reel.tsx`, `place.ts` |
 
 ## Never tested
 

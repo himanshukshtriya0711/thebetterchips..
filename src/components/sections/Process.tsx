@@ -15,12 +15,15 @@ const STILLS = [["/img/real/bunch.webp", 1000, 690], ["/img/real/raw-0.webp", 50
 export default function Process() {
   const { steps, flavours } = useSite();
   const root = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const holder = useRef<HTMLDivElement>(null);
   const [flat, setFlat] = useState(false);
   const front = flavours[0].image;
 
   useEffect(() => {
-    const el = root.current!, view = canvas.current!;
+    const el = root.current!;
+    // A new canvas every time: a used one keeps the settings of the old scene, and going back to this page starts a new scene
+    const view = document.createElement("canvas");
+    holder.current!.append(view);
     const items = [...el.querySelectorAll("li")], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let scene: Awaited<ReturnType<typeof import("./processScene").createProcess>> | undefined, gone = false, now = NaN;
 
@@ -69,7 +72,7 @@ export default function Process() {
     const size = new ResizeObserver(measure);
     size.observe(view);
     gsap.ticker.add(tick);
-    return () => { gone = true; near.disconnect(); size.disconnect(); gsap.ticker.remove(tick); scene?.dispose(); };
+    return () => { gone = true; near.disconnect(); size.disconnect(); gsap.ticker.remove(tick); scene?.dispose(); view.remove(); };
   }, [front]);
 
   return (
@@ -77,7 +80,7 @@ export default function Process() {
       <h2 className={styles.hidden}>From farm to pack</h2>
       <div className={styles.stage} aria-hidden="true">
         {steps.map((s, i) => <i key={s.title} data-layer style={{ opacity: `var(--s${i}, ${i ? 0 : 1})` }} />)}
-        <canvas ref={canvas} />
+        <div ref={holder} />
         {flat && [...STILLS, [front, 836, 1280] as const].map(([src, w, h], i) => (
           <Image key={src} src={src} alt="" width={w} height={h} sizes="(max-width: 900px) 80vw, 40vw" style={{ opacity: `calc(var(--s${i}, 0) - var(--s${i + 1}, 0))` }} />
         ))}

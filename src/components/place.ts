@@ -24,7 +24,9 @@ export function placeOf(el: Element) {
   let at = known.get(el);
   if (!at) {
     const r = el.getBoundingClientRect();
-    known.set(el, (at = { top: r.top + window.scrollY, height: r.height }));
+    at = { top: r.top + window.scrollY, height: r.height };
+    // Nothing to remember while its page is hidden
+    if (r.height) known.set(el, at);
   }
   return { top: at.top - scroll, bottom: at.top - scroll + at.height, height: at.height, view };
 }

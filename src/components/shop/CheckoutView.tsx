@@ -98,7 +98,8 @@ export default function CheckoutView() {
     }
   };
 
-  if (done)
+  // This page is kept when you leave it, so a new cart must not meet the old receipt
+  if (done && !countOf(cart))
     return (
       <main className={styles.page}>
         <h1 ref={heading} tabIndex={-1}>{done.sure ? "Your chips are booked" : "We’re checking your payment"}</h1>

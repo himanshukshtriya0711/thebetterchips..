@@ -7,6 +7,7 @@ import Lenis from "lenis";
 import Burst from "../Burst";
 import Buttons from "../Buttons";
 import Preloader from "../Preloader";
+import { onOpen } from "../curtain";
 import { whenCalm } from "../phone";
 import { noteScroll, placeOf } from "../place";
 import { useSite } from "../SiteContext";
@@ -37,8 +38,9 @@ export default function Hero() {
     lenis?.stop();
 
     const measure = () => {
+      if (!outro.current) return; // leaving the page
       high = view.clientHeight || 1;
-      const words = outro.current!.lastElementChild as HTMLElement;
+      const words = outro.current.lastElementChild as HTMLElement;
       const size = scene?.resize(view.clientWidth, view.clientHeight, words.offsetTop + words.offsetHeight);
       if (size) {
         view.style.setProperty("--pack-x", `${size.packX}px`);
@@ -101,8 +103,7 @@ export default function Hero() {
     // A slow picture must not keep anyone waiting
     const enough = window.setTimeout(() => setLoaded(1), 6000);
 
-    const opened = () => lenis?.start();
-    window.addEventListener("tbc:open", opened);
+    const forget = onOpen(() => lenis?.start());
     const observer = new ResizeObserver(measure);
     observer.observe(view);
     gsap.ticker.add(tick);
@@ -110,7 +111,7 @@ export default function Hero() {
     return () => {
       dead = true;
       window.clearTimeout(enough);
-      window.removeEventListener("tbc:open", opened);
+      forget();
       observer.disconnect();
       gsap.ticker.remove(tick);
       lenis?.destroy();
@@ -119,7 +120,7 @@ export default function Hero() {
 
   return (
     <>
-      <Preloader progress={loaded} onOpen={() => window.dispatchEvent(new Event("tbc:open"))} />
+      <Preloader progress={loaded} />
       <section ref={section} id="top" className={styles.hero} style={{ "--length": END + 1 } as React.CSSProperties}>
         <div ref={stage} className={styles.stage}>
           <div ref={back} className={styles.back} />

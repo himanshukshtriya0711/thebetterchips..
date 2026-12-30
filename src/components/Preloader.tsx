@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Logo from "./Logo";
+import { setCurtain } from "./curtain";
 import { onPhone } from "./phone";
 import styles from "./preloader.module.css";
 
 /** Yellow curtain. The logo fills as things load, then one cut opens it. */
-export default function Preloader({ progress, onOpen }: { progress: number; onOpen: () => void }) {
+export default function Preloader({ progress }: { progress: number }) {
   const root = useRef<HTMLDivElement>(null);
   const shown = useRef({ value: 0 });
   const [gone, setGone] = useState(false);
-  const open = useRef(onOpen);
-  useEffect(() => { open.current = onOpen; });
+  // Runs before the effects of everything that waits for the curtain, also when this page is shown again after going back
+  useLayoutEffect(() => {
+    setCurtain(gone);
+    return () => setCurtain(false);
+  }, [gone]);
 
   useEffect(() => {
     const el = root.current;
@@ -35,7 +39,7 @@ export default function Preloader({ progress, onOpen }: { progress: number; onOp
           .set(q("[data-stroke]"), { opacity: 0 })
           .to(q("[data-half='top']"), { xPercent: -14, yPercent: -115, rotate: -5, duration: quick ? 0.7 : 0.95, ease: "power3.inOut" })
           .to(q("[data-half='bottom']"), { xPercent: 14, yPercent: 115, rotate: -5, duration: quick ? 0.7 : 0.95, ease: "power3.inOut" }, "<");
-      tl.call(() => open.current(), [], still ? undefined : "-=0.45");
+      tl.call(() => setCurtain(true), [], still ? undefined : "-=0.45");
       tl.call(() => setGone(true));
     }
     return () => { tl.kill(); };

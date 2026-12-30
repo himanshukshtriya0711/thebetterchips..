@@ -32,7 +32,12 @@ export default function Reel({ name, label, sound = true, className = "" }: { na
       setLoud(false);
     };
     window.addEventListener("tbc:sound", hush);
-    return () => { io.disconnect(); soon.disconnect(); window.removeEventListener("tbc:sound", hush); };
+    return () => {
+      // The page may only be hidden, not gone: the sound would go on
+      el.pause();
+      el.muted = true;
+      setLoud(false);
+      io.disconnect(); soon.disconnect(); window.removeEventListener("tbc:sound", hush); };
   }, []);
 
   const toggle = () => {

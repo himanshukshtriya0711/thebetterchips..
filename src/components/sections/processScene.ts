@@ -382,6 +382,8 @@ export async function createProcess(canvas: HTMLCanvasElement, front: string, li
       });
       [green, raw, fried, face, rear, round, grain, room].forEach((x) => x?.dispose());
       renderer.dispose();
+      // Phones allow only a few of these at once
+      renderer.forceContextLoss();
     },
   };
   // Get everything onto the graphics card in small portions, before it is on the screen

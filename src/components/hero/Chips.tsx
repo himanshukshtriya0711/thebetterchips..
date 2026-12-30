@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { type Draw, createChips, type Turn } from "./chipModel";
+import { onOpen } from "../curtain";
 import { fit, whenCalm } from "../phone";
 import { placeOf } from "../place";
 import { play } from "../sound";
@@ -147,7 +148,7 @@ export default function ChipRing() {
     const lost = () => { views = []; };
     far.addEventListener("webglcontextlost", lost);
     near.addEventListener("webglcontextlost", lost);
-    window.addEventListener("tbc:open", start);
+    const forget = onOpen(start);
     window.addEventListener("tbc:snap", snap);
     intro.addEventListener("click", tap);
     gsap.ticker.add(tick);
@@ -157,7 +158,7 @@ export default function ChipRing() {
       observer.disconnect();
       far.removeEventListener("webglcontextlost", lost);
       near.removeEventListener("webglcontextlost", lost);
-      window.removeEventListener("tbc:open", start);
+      forget();
       window.removeEventListener("tbc:snap", snap);
       intro.removeEventListener("click", tap);
       gsap.ticker.remove(tick);

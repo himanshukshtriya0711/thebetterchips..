@@ -18,6 +18,7 @@ export function useScrollProgress(ref: RefObject<HTMLElement | null>, mode: "pin
     let last = -1;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tick = () => {
+      if (!ref.current) return; // leaving the page
       const r = placeOf(el), h = r.view;
       const raw = mode === "pin" ? -r.top / Math.max(1, r.height - h) : (h - r.top) / (h / 2 + r.height / 2);
       const p = still ? 1 : Math.min(1, Math.max(0, raw));
